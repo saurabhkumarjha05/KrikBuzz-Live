@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard (Mobile) — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#15803D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCFCE7',
+        'on-primary-container': '#166534',
+        'secondary': '#166534',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F3F5F4',
+        'on-secondary-container': '#1F2937',
+        'tertiary': '#15803D',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#DCFCE7',
+        'on-tertiary-container': '#166534',
+        'background': '#FFFFFF',
+        'on-background': '#1F2937',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F3F5F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9FAFB',
+        'surface-container': '#F3F5F4',
+        'surface-container-high': '#E5E7EB',
+        'surface-container-highest': '#D1D5DB',
+        'on-surface': '#1F2937',
+        'on-surface-variant': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'live': '#15803D',
+        'on-live': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'inverse-surface': '#1F2937',
+        'inverse-on-surface': '#FFFFFF',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-md': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Top Header -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant px-4 h-14 flex items-center justify-between gap-2">
+      <a href="../home-dashboard-mobile/HomeDashboardMobile.html" class="flex items-center gap-2 min-w-0">
+        <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0" data-design-text-token="title-md">K</span>
+        <span class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Leaderboard</span>
+      </a>
+      <a href="../user-profile-mobile/UserProfileMobile.html" class="px-2.5 py-1 rounded-full bg-primary-container border border-primary font-mono text-mono-sm text-on-primary-container tabular-nums shrink-0 transition-colors duration-state-change" data-design-text-token="mono-sm">Rank #14</a>
+    </header>
+
+    <!-- Main Mobile Leaderboard -->
+    <main class="flex-1 px-4 py-gutter-md pb-24 flex flex-col gap-gutter-md">
+
+      <!-- Your Standing Card -->
+      <section class="p-3.5 rounded-lg bg-primary-container border border-primary flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">AM</span>
+          <div>
+            <span class="font-title text-title-md text-on-primary-container block" data-design-text-token="title-md">Arjun Mehta (You)</span>
+            <span class="font-mono text-mono-sm text-on-primary-container tabular-nums" data-design-text-token="mono-sm">26 correct • 76.5% acc</span>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <span class="font-headline text-headline-sm text-primary tabular-nums block" data-design-text-token="headline-sm">1,420</span>
+          <span class="font-label text-label-sm text-on-primary-container" data-design-text-token="label-sm">Rank #14</span>
+        </div>
+      </section>
+
+      <!-- Top 3 Highlighted Cards -->
+      <section class="flex flex-col gap-2.5">
+        <h1 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Top Predictors</h1>
+
+        <article class="bg-surface-container border-2 border-primary rounded-lg p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-headline text-headline-sm text-primary tabular-nums w-6 shrink-0" data-design-text-token="headline-sm">#1</span>
+            <span class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container border border-primary flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">RK</span>
+            <div class="min-w-0">
+              <span class="font-title text-title-md text-on-surface truncate block" data-design-text-token="title-md">Rohan Kapoor</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">38/44 • 86.4%</span>
+            </div>
+          </div>
+          <span class="font-headline text-headline-sm text-primary tabular-nums shrink-0" data-design-text-token="headline-sm">2,180</span>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-headline text-headline-sm text-on-surface-variant tabular-nums w-6 shrink-0" data-design-text-token="headline-sm">#2</span>
+            <span class="w-10 h-10 rounded-full bg-tertiary-container text-on-tertiary-container border border-tertiary flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">PS</span>
+            <div class="min-w-0">
+              <span class="font-title text-title-md text-on-surface truncate block" data-design-text-token="title-md">Priya Sharma</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">35/42 • 83.3%</span>
+            </div>
+          </div>
+          <span class="font-headline text-headline-sm text-on-surface tabular-nums shrink-0" data-design-text-token="headline-sm">2,045</span>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="font-headline text-headline-sm text-warning tabular-nums w-6 shrink-0" data-design-text-token="headline-sm">#3</span>
+            <span class="w-10 h-10 rounded-full bg-warning-container text-on-warning-container border border-warning flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">LM</span>
+            <div class="min-w-0">
+              <span class="font-title text-title-md text-on-surface truncate block" data-design-text-token="title-md">Liam Mitchell</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">34/42 • 81.0%</span>
+            </div>
+          </div>
+          <span class="font-headline text-headline-sm text-on-surface tabular-nums shrink-0" data-design-text-token="headline-sm">1,960</span>
+        </article>
+      </section>
+
+      <!-- Ranked List (Compact Mobile Cards) -->
+      <section class="flex flex-col gap-2">
+        <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Standings</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-lg divide-y divide-outline-variant">
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono text-mono-sm text-on-surface-variant w-6 shrink-0 tabular-nums" data-design-text-token="mono-sm">#4</span>
+              <span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label text-label-sm shrink-0" data-design-text-token="label-sm">DK</span>
+              <div class="min-w-0">
+                <span class="font-body text-body-md text-on-surface font-semibold truncate block" data-design-text-token="body-md">Devendra Kulkarni</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">32 correct • 79.5%</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0" data-design-text-token="mono-md">1,840</span>
+          </div>
+
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono text-mono-sm text-on-surface-variant w-6 shrink-0 tabular-nums" data-design-text-token="mono-sm">#5</span>
+              <span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label text-label-sm shrink-0" data-design-text-token="label-sm">AN</span>
+              <div class="min-w-0">
+                <span class="font-body text-body-md text-on-surface font-semibold truncate block" data-design-text-token="body-md">Ananya Nair</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">30 correct • 78.9%</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0" data-design-text-token="mono-md">1,765</span>
+          </div>
+
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono text-mono-sm text-on-surface-variant w-6 shrink-0 tabular-nums" data-design-text-token="mono-sm">#6</span>
+              <span class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label text-label-sm shrink-0" data-design-text-token="label-sm">TW</span>
+              <div class="min-w-0">
+                <span class="font-body text-body-md text-on-surface font-semibold truncate block" data-design-text-token="body-md">Toby Williamson</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">29 correct • 78.4%</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums shrink-0" data-design-text-token="mono-md">1,690</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-outline-variant px-2 py-1.5 grid grid-cols-6 gap-1">
+      <a href="../home-dashboard-mobile/HomeDashboardMobile.html" class="flex flex-col items-center py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="../live-match-centre-mobile/LiveMatchCentreMobile.html" class="flex flex-col items-center py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sports_cricket</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Live</span>
+      </a>
+      <a href="../predictions-mobile/PredictionsMobile.html" class="flex flex-col items-center py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">online_prediction</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Predict</span>
+      </a>
+      <a href="../leaderboard-mobile/LeaderboardMobile.html" aria-current="page" class="flex flex-col items-center py-1 text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">leaderboard</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Ranks</span>
+      </a>
+      <a href="../fan-chat-mobile/FanChatMobile.html" class="flex flex-col items-center py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Chat</span>
+      </a>
+      <a href="../ask-the-match-mobile/AskTheMatchMobile.html" class="flex flex-col items-center py-1 text-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Ask AI</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

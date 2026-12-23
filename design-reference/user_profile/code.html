@@ -1,0 +1,442 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#15803D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCFCE7',
+        'on-primary-container': '#166534',
+        'secondary': '#166534',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F3F5F4',
+        'on-secondary-container': '#1F2937',
+        'tertiary': '#15803D',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#DCFCE7',
+        'on-tertiary-container': '#166534',
+        'background': '#FFFFFF',
+        'on-background': '#1F2937',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F3F5F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9FAFB',
+        'surface-container': '#F3F5F4',
+        'surface-container-high': '#E5E7EB',
+        'surface-container-highest': '#D1D5DB',
+        'on-surface': '#1F2937',
+        'on-surface-variant': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'live': '#15803D',
+        'on-live': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'inverse-surface': '#1F2937',
+        'inverse-on-surface': '#FFFFFF',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-md': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Broadcast Navigation Shell -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-lg">
+          <a href="../home-dashboard/HomeDashboard.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center font-headline text-title-md" data-design-text-token="title-md">K</span>
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-on-surface leading-none" data-design-text-token="title-md">Krikbuzz Live</span>
+              <span class="font-label text-label-sm text-on-surface-variant hidden sm:inline" data-design-text-token="label-sm">Every Ball. Every Fan. Every Moment.</span>
+            </div>
+          </a>
+
+          <nav aria-label="Primary" class="hidden lg:flex items-center gap-1">
+            <a href="../home-dashboard/HomeDashboard.html" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Home</a>
+            <a href="../live-match-centre/LiveMatchCentre.html" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Live Match</a>
+            <a href="../predictions/Predictions.html" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Predictions</a>
+            <a href="../leaderboard/Leaderboard.html" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Leaderboard</a>
+            <a href="../fan-chat/FanChat.html" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Fan Chat</a>
+            <a href="../ask-the-match/AskTheMatch.html" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Ask the Match</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../admin-dashboard/AdminDashboard.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">admin_panel_settings</span>
+            <span data-design-text-token="label-md">Admin</span>
+          </a>
+          <a href="../user-profile/UserProfile.html" aria-current="page" class="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-primary-container border border-primary transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md" data-design-text-token="label-md">AM</span>
+            <div class="hidden sm:flex flex-col text-left">
+              <span class="font-label text-label-md text-on-primary-container leading-none" data-design-text-token="label-md">Arjun Mehta</span>
+              <span class="font-mono text-mono-sm text-on-primary-container leading-none mt-0.5 tabular-nums" data-design-text-token="mono-sm">1,420 pts</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Profile Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-gutter-lg py-gutter-lg pb-24 lg:pb-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Profile Header Card -->
+      <section aria-label="User Profile Header" class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-20 h-20 rounded-full bg-primary-container text-on-primary-container border-2 border-primary flex items-center justify-center font-headline text-headline-md shrink-0" data-design-text-token="headline-md">AM</div>
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Arjun Mehta</h1>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Verified Fan</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">arjun.mehta@krikbuzz.live</p>
+            <div class="flex flex-wrap items-center gap-4 mt-1">
+              <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">calendar_today</span>
+                <span>Member since Mar 2024</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">sports_cricket</span>
+                <span>Favourite: India</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" id="jump-edit-profile" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+            <span data-design-text-token="label-lg">Edit Profile</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Cricket Performance Statistics -->
+      <section aria-label="Cricket Performance Statistics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total Prediction Points</span>
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">bolt</span>
+          </div>
+          <div class="font-headline text-display-md text-primary tabular-nums" data-design-text-token="display-md">1,420</div>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">+150 pts this match</span>
+        </article>
+
+        <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Leaderboard Rank</span>
+            <span class="material-symbols-outlined text-[20px] text-tertiary" aria-hidden="true">leaderboard</span>
+          </div>
+          <div class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">#14</div>
+          <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">Top 5% of 18,420 fans</span>
+        </article>
+
+        <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Correct Predictions</span>
+            <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">check_circle</span>
+          </div>
+          <div class="font-headline text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">26 / 34</div>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">4-over active streak</span>
+        </article>
+
+        <article class="h-full bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Prediction Accuracy</span>
+            <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">target</span>
+          </div>
+          <div class="font-headline text-display-md text-success tabular-nums" data-design-text-token="display-md">76.5%</div>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Series avg: 61.2%</span>
+        </article>
+      </section>
+
+      <!-- Two-Column Main Workspace: Prediction Activity + Account Settings -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Prediction Activity Table (7 cols) -->
+        <section aria-label="Prediction Activity" class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Prediction Activity</h2>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Recent over-by-over picks from IND vs AUS 3rd T20I</p>
+            </div>
+            <a href="../predictions/Predictions.html" class="font-label text-label-md text-primary hover:underline shrink-0" data-design-text-token="label-md">Predict Over 17</a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant bg-surface-container-low">
+                  <th scope="col" class="px-gutter-lg py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Over</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Selected</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Actual</th>
+                  <th scope="col" class="px-gutter-md py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right" data-design-text-token="label-sm">Points</th>
+                  <th scope="col" class="px-gutter-lg py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right" data-design-text-token="label-sm">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-3.5 font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Over 16</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface" data-design-text-token="body-md">6–10 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">9 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-primary text-right tabular-nums" data-design-text-token="mono-md">+50 pts</td>
+                  <td class="px-gutter-lg py-3.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Correct</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-3.5 font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Over 15</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface" data-design-text-token="body-md">11+ runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">14 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-primary text-right tabular-nums" data-design-text-token="mono-md">+50 pts</td>
+                  <td class="px-gutter-lg py-3.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Correct</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-3.5 font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Over 14</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface" data-design-text-token="body-md">0–5 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">8 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface-variant text-right tabular-nums" data-design-text-token="mono-md">0 pts</td>
+                  <td class="px-gutter-lg py-3.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Incorrect</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-3.5 font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Over 13</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface" data-design-text-token="body-md">6–10 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">7 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-primary text-right tabular-nums" data-design-text-token="mono-md">+50 pts</td>
+                  <td class="px-gutter-lg py-3.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Correct</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-lg py-3.5 font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">Over 12</td>
+                  <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface" data-design-text-token="body-md">0–5 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">4 runs</td>
+                  <td class="px-gutter-md py-3.5 font-mono text-mono-md text-primary text-right tabular-nums" data-design-text-token="mono-md">+50 pts</td>
+                  <td class="px-gutter-lg py-3.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Correct</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Account Settings (5 cols) -->
+        <section id="account-settings" aria-label="Account Settings" class="lg:col-span-5 flex flex-col gap-gutter-md">
+
+          <!-- Edit Profile & Change Password -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Account Settings</h2>
+              <span id="profile-saved-badge" class="hidden px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Saved</span>
+            </div>
+
+            <form id="profile-form" class="flex flex-col gap-gutter-md">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5 w-full">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Full name</span>
+                <input id="input-fullname" type="text" value="Arjun Mehta" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </label>
+
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5 w-full">
+                <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email address</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">mail</span>
+                  <input id="input-email" type="email" value="arjun.mehta@krikbuzz.live" class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-10 pr-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </div>
+              </label>
+
+              <div class="flex items-center justify-between gap-gutter-sm pt-1">
+                <button type="button" id="toggle-password-btn" class="inline-flex items-center gap-1.5 font-label text-label-md text-tertiary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+                  <span data-design-text-token="label-md">Change password</span>
+                </button>
+
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-lg">Save Changes</span>
+                </button>
+              </div>
+
+              <div id="password-panel" class="hidden pt-3 border-t border-outline-variant flex flex-col gap-3">
+                <label class="flex flex-col gap-1.5 w-full">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">New password</span>
+                  <input type="password" placeholder="Enter at least 8 characters" class="w-full rounded bg-surface-container-lowest border border-outline-variant px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                </label>
+              </div>
+            </form>
+          </div>
+
+          <!-- Notification Preferences -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-3">
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Notification Preferences</h3>
+
+            <label class="flex items-center justify-between gap-3 py-1 cursor-pointer">
+              <div>
+                <span class="font-body text-body-md text-on-surface block" data-design-text-token="body-md">Wicket &amp; milestone alerts</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Instant updates during live matches</span>
+              </div>
+              <input type="checkbox" checked class="w-4 h-4 rounded bg-surface-container-lowest border-outline text-primary focus:ring-primary">
+            </label>
+
+            <label class="flex items-center justify-between gap-3 py-1 border-t border-outline-variant pt-3 cursor-pointer">
+              <div>
+                <span class="font-body text-body-md text-on-surface block" data-design-text-token="body-md">Prediction lock reminders</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">15-second alert before each over locks</span>
+              </div>
+              <input type="checkbox" checked class="w-4 h-4 rounded bg-surface-container-lowest border-outline text-primary focus:ring-primary">
+            </label>
+
+            <label class="flex items-center justify-between gap-3 py-1 border-t border-outline-variant pt-3 cursor-pointer">
+              <div>
+                <span class="font-body text-body-md text-on-surface block" data-design-text-token="body-md">Leaderboard rank changes</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Daily summary of series standing</span>
+              </div>
+              <input type="checkbox" class="w-4 h-4 rounded bg-surface-container-lowest border-outline text-primary focus:ring-primary">
+            </label>
+          </div>
+
+          <!-- Isolated Logout Action -->
+          <div class="bg-surface-container border border-outline-variant rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div>
+              <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">Session</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Signed in on Desktop Web</span>
+            </div>
+            <a href="../authentication/Authentication.html" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-error-container text-on-error-container border border-error font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-error hover:text-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+              <span data-design-text-token="label-lg">Log Out</span>
+            </a>
+          </div>
+
+        </section>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const jumpBtn = document.getElementById('jump-edit-profile');
+      const fullNameInput = document.getElementById('input-fullname');
+      const togglePwBtn = document.getElementById('toggle-password-btn');
+      const pwPanel = document.getElementById('password-panel');
+      const profileForm = document.getElementById('profile-form');
+      const savedBadge = document.getElementById('profile-saved-badge');
+
+      if (jumpBtn && fullNameInput) {
+        jumpBtn.addEventListener('click', function () {
+          fullNameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          fullNameInput.focus();
+        });
+      }
+
+      if (togglePwBtn && pwPanel) {
+        togglePwBtn.addEventListener('click', function () {
+          pwPanel.classList.toggle('hidden');
+        });
+      }
+
+      if (profileForm && savedBadge) {
+        profileForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          savedBadge.classList.remove('hidden');
+          setTimeout(function () {
+            savedBadge.classList.add('hidden');
+          }, 2500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard (Mobile) — Krikbuzz Live</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#15803D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCFCE7',
+        'on-primary-container': '#166534',
+        'secondary': '#166534',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F3F5F4',
+        'on-secondary-container': '#1F2937',
+        'tertiary': '#15803D',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#DCFCE7',
+        'on-tertiary-container': '#166534',
+        'background': '#FFFFFF',
+        'on-background': '#1F2937',
+        'surface': '#FFFFFF',
+        'surface-dim': '#F3F5F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9FAFB',
+        'surface-container': '#F3F5F4',
+        'surface-container-high': '#E5E7EB',
+        'surface-container-highest': '#D1D5DB',
+        'on-surface': '#1F2937',
+        'on-surface-variant': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'live': '#15803D',
+        'on-live': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#991B1B',
+        'inverse-surface': '#1F2937',
+        'inverse-on-surface': '#FFFFFF',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-md': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Mobile Admin Header -->
+    <header class="sticky top-0 z-40 bg-surface border-b border-outline-variant px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="../home-dashboard-mobile/HomeDashboardMobile.html" class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0" data-design-text-token="title-md">K</a>
+        <span class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Admin Console</span>
+      </div>
+      <span class="px-2 py-0.5 rounded-full bg-error-container border border-error text-on-error-container font-label text-label-sm uppercase shrink-0" data-design-text-token="label-sm">Admin Only</span>
+    </header>
+
+    <!-- Main Mobile Admin Content -->
+    <main class="flex-1 px-4 py-gutter-md pb-12 flex flex-col gap-gutter-md">
+
+      <!-- Simulator Control Card -->
+      <section class="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Match Simulator</h1>
+          <span id="m-sim-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm uppercase shrink-0" data-design-text-token="label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            Running
+          </span>
+        </div>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">IND vs AUS • 3rd T20I • Simulated feed every 4.5s</p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="setMobileSim(true)" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-md">Start</span>
+          </button>
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" onclick="setMobileSim(false)" class="inline-flex items-center justify-center gap-1.5 py-2.5 rounded bg-error-container text-on-error-container border border-error font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">stop</span>
+            <span data-design-text-token="label-md">Stop</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2x2 Match Telemetry Cards -->
+      <section class="grid grid-cols-2 gap-2.5">
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3 flex flex-col gap-0.5">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Score</span>
+          <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">158/3 (16.4)</span>
+        </article>
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3 flex flex-col gap-0.5">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Emitted</span>
+          <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">104 balls</span>
+        </article>
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3 flex flex-col gap-0.5">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Listeners</span>
+          <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">2,418</span>
+        </article>
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3 flex flex-col gap-0.5">
+          <span class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Predictions</span>
+          <span class="font-title text-title-md text-primary tabular-nums" data-design-text-token="title-md">1,284</span>
+        </article>
+      </section>
+
+      <!-- Recent Delivery Events (Mobile Cards) -->
+      <section class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Recent Delivery Events</h2>
+          <a href="../live-match-centre-mobile/LiveMatchCentreMobile.html" class="font-label text-label-md text-primary" data-design-text-token="label-md">Live View →</a>
+        </div>
+
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">16.4</span>
+              <span class="font-body text-body-md text-on-surface font-semibold" data-design-text-token="body-md">Cummins → Kohli</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">AI Commentary: 142ms • 21:15:42</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-primary-container border border-primary text-primary font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">6 RUNS</span>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">16.3</span>
+              <span class="font-body text-body-md text-on-surface font-semibold" data-design-text-token="body-md">Cummins → Kohli</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">AI Commentary: 118ms • 21:15:37</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">0 RUNS</span>
+        </article>
+
+        <article class="bg-surface-container border border-outline-variant rounded-lg p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">15.5</span>
+              <span class="font-body text-body-md text-on-surface font-semibold" data-design-text-token="body-md">Zampa → Suryakumar</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">AI Commentary: 164ms • 21:14:51</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-mono text-mono-sm shrink-0" data-design-text-token="mono-sm">WICKET</span>
+        </article>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    function setMobileSim(running) {
+      const pill = document.getElementById('m-sim-pill');
+      if (running) {
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm uppercase shrink-0';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>Running';
+      } else {
+        pill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm uppercase shrink-0';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>Stopped';
+      }
+    }
+  </script>
+
+
+</body></html>

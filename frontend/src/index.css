@@ -1,0 +1,246 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Krikbuzz Live — "Cream Broadcast" design tokens.
+     Warm ivory surfaces, soft sage containers, cricket-green primary,
+     warm gold accents. Light theme only — no dark mode. */
+
+  /* ------------------------------------------------------------------ */
+  /* Typography — Inter for UI, Red Hat Mono for scores/telemetry        */
+  /* ------------------------------------------------------------------ */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-headline: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-title: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-label: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Red Hat Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Type scale — size + line-height + letter-spacing + weight per token.
+     Generates utilities like text-display-lg, text-headline-md, text-mono-sm. */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 52px;
+  --text-display-lg--letter-spacing: -1px;
+  --text-display-lg--font-weight: 800;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.75px;
+  --text-display-lg-mobile--font-weight: 800;
+  --text-display-md: 36px;
+  --text-display-md--line-height: 40px;
+  --text-display-md--letter-spacing: -0.75px;
+  --text-display-md--font-weight: 700;
+  --text-display-md-mobile: 28px;
+  --text-display-md-mobile--line-height: 32px;
+  --text-display-md-mobile--letter-spacing: -0.5px;
+  --text-display-md-mobile--font-weight: 700;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 700;
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 24px;
+  --text-headline-sm--letter-spacing: -0.15px;
+  --text-headline-sm--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.25px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 600;
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--letter-spacing: 0px;
+  --text-mono-md--font-weight: 500;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0.2px;
+  --text-mono-sm--font-weight: 500;
+
+  /* ------------------------------------------------------------------ */
+  /* Colors — exact HTML reference palette                               */
+  /* success uses #15803D (same green as primary) per the HTML config;  */
+  /* the .md's #16A34A variant is superseded by the shipped screens.     */
+  /* ------------------------------------------------------------------ */
+  --color-primary: #15803d;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #dcfce7;
+  --color-on-primary-container: #166534;
+  --color-secondary: #166534;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #f3f5f4;
+  --color-on-secondary-container: #1f2937;
+  --color-tertiary: #15803d;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #dcfce7;
+  --color-on-tertiary-container: #166534;
+  --color-background: #faf8f2;
+  --color-on-background: #1f2937;
+  --color-surface: #fffefa;
+  --color-surface-bright: #ffffff;
+  --color-surface-dim: #f3efe3;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #faf7ee;
+  --color-surface-container: #f4efe1;
+  --color-surface-container-high: #eae3cf;
+  --color-surface-container-highest: #ded4ba;
+  --color-on-surface: #1f2937;
+  --color-on-surface-variant: #57534a;
+  --color-outline: #d8cfb6;
+  --color-outline-variant: #e6dfc9;
+  /* Warm gold accent — used sparingly for highlights and #1 podium. */
+  --color-accent: #b45309;
+  --color-on-accent: #ffffff;
+  --color-accent-container: #fef3c7;
+  --color-on-accent-container: #78350f;
+  --color-live: #15803d;
+  --color-on-live: #ffffff;
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #166534;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #92400e;
+  --color-error: #dc2626;
+  --color-on-error: #ffffff;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #991b1b;
+  --color-inverse-surface: #1f2937;
+  --color-inverse-on-surface: #ffffff;
+  --color-shadow: #000000;
+  --color-scrim: #000000;
+
+  /* ------------------------------------------------------------------ */
+  /* Spacing — gutter scale + section/page rhythm                        */
+  /* ------------------------------------------------------------------ */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 24px;
+
+  /* ------------------------------------------------------------------ */
+  /* Radii — DEFAULT 8px for bare `rounded`, named steps above          */
+  /* ------------------------------------------------------------------ */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------ */
+  /* Elevation — tonal layering is primary; shadows are restrained       */
+  /* ------------------------------------------------------------------ */
+  --shadow-elevated: 0 10px 30px rgb(31 41 55 / 0.1), 0 2px 6px rgb(31 41 55 / 0.06);
+  --shadow-card: 0 1px 3px rgb(31 41 55 / 0.07);
+  --shadow-lift: 0 14px 34px rgb(21 128 61 / 0.16), 0 4px 10px rgb(31 41 55 / 0.08);
+  --shadow-gold: 0 10px 26px rgb(180 83 9 / 0.28);
+
+  /* ------------------------------------------------------------------ */
+  /* Motion — state-change 100ms, surface 200/150ms                      */
+  /* ------------------------------------------------------------------ */
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: ease-out;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-on-background);
+    background-color: var(--color-background);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared app background — cream gradient + subtle bat & ball pattern  */
+/* drifting very slowly behind a soft ivory veil. Fixed layer, zero    */
+/* layout impact; content stacks above via z-index in the layouts.     */
+/* ------------------------------------------------------------------ */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 520px at 88% -8%, rgb(234 179 8 / 0.12), transparent 62%),
+    radial-gradient(900px 480px at -10% 30%, rgb(21 128 61 / 0.07), transparent 60%),
+    linear-gradient(180deg, #fcfaf4 0%, #faf8f2 52%, #f4f0e3 100%);
+}
+
+.app-bg__pattern {
+  position: absolute;
+  inset: -6%;
+  background-image: url('/Bat&Ball_Krikbuzz.png');
+  background-repeat: repeat;
+  background-size: 520px auto;
+  background-position: center top;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  animation: kb-bg-drift 70s ease-in-out infinite alternate;
+}
+
+/* Soft ivory veil keeps cards/text fully readable over the pattern. */
+.app-bg__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(250 248 242 / 0.5), rgb(250 248 242 / 0.78) 45%, rgb(244 240 227 / 0.85));
+}
+
+@keyframes kb-bg-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2.5%, -1.5%, 0) scale(1.045);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-bg__pattern {
+    animation: none;
+  }
+}

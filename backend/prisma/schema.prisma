@@ -1,0 +1,236 @@
+// Krikbuzz Live — Prisma schema (Prisma 7, PostgreSQL via @prisma/adapter-pg)
+// Run `npx prisma migrate dev` once approved to apply to the database.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserRole {
+  FAN
+  ADMIN
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  ABANDONED
+}
+
+enum DeliveryKind {
+  NORMAL
+  WIDE
+  NO_BALL
+  BYE
+  LEG_BYE
+}
+
+enum PredictionBucket {
+  ZERO_TO_FIVE
+  SIX_TO_TEN
+  ELEVEN_PLUS
+}
+
+enum PredictionStatus {
+  PENDING
+  SETTLED
+  VOID
+}
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  hashedPassword String   @map("hashed_password")
+  name           String
+  role           UserRole @default(FAN)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+
+  @@map("users")
+}
+
+model Match {
+  // Natural key supplied by the application — the permanent demo match uses "demo".
+  id              String      @id
+  teamOne         String      @map("team_one")
+  teamTwo         String      @map("team_two")
+  venue           String?
+  status          MatchStatus @default(SCHEDULED)
+  scheduledStart  DateTime?   @map("scheduled_start")
+  oversPerInnings Int?        @map("overs_per_innings")
+  currentInnings  Int         @default(1) @map("current_innings")
+  metadata        Json?
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  balls        Ball[]
+  predictions  Prediction[]
+  chatMessages ChatMessage[]
+  commentaries Commentary[]
+
+  @@index([status, scheduledStart])
+  @@map("matches")
+}
+
+model Ball {
+  id           String       @id @default(cuid())
+  matchId      String       @map("match_id")
+  seq          Int // monotonically increasing per match — authoritative replay order
+  innings      Int
+  over         Int // 0-based over index within the innings
+  ballInOver   Int          @map("ball_in_over") // 1–6 legal deliveries; extras may exceed
+  batter       String
+  bowler       String
+  runs         Int          @default(0) // runs off the bat
+  extras       Int          @default(0) // runs from wides/no-balls/byes/leg-byes
+  wickets      Int          @default(0)
+  deliveryKind DeliveryKind @default(NORMAL) @map("delivery_kind")
+  bowledAt     DateTime     @default(now()) @map("bowled_at")
+
+  match      Match       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  commentary Commentary?
+
+  @@unique([matchId, seq])
+  @@index([matchId, innings, over, ballInOver])
+  @@map("balls")
+}
+
+model Prediction {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  matchId   String           @map("match_id")
+  innings   Int
+  over      Int
+  bucket    PredictionBucket
+  points    Int              @default(0)
+  status    PredictionStatus @default(PENDING)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  // One prediction per user per match innings and over.
+  @@unique([userId, matchId, innings, over])
+  // Leaderboard aggregation path: settled predictions grouped by user/match.
+  @@index([userId, status])
+  @@index([matchId, innings, over])
+  @@map("predictions")
+}
+
+model ChatMessage {
+  id               String           @id @default(cuid())
+  userId           String           @map("user_id")
+  matchId          String           @map("match_id")
+  text             String
+  moderationStatus ModerationStatus @default(PENDING) @map("moderation_status")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+  @@index([moderationStatus])
+  @@map("chat_messages")
+}
+
+model Commentary {
+  id        String   @id @default(cuid())
+  ballId    String   @unique @map("ball_id") // exactly one AI commentary per ball
+  matchId   String   @map("match_id")
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ball  Ball  @relation(fields: [ballId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
+  @@map("commentaries")
+}
+
+// ---------------------------------------------------------------------------
+// Provider-sourced real matches (CricketData / cricapi.com)
+//
+// These tables are completely isolated from Match/Ball: provider data is
+// scorecard-level only — no deliveries are ever synthesized into Ball rows,
+// so demo scoring, predictions, chat, Ask and commentary are unaffected.
+// ---------------------------------------------------------------------------
+
+model ProviderMatch {
+  id              String   @id @default(cuid())
+  // Provider's match identifier (cricapi `data.id`). Not globally unique
+  // across series re-uses, so uniqueness is the (providerMatchId, matchDate)
+  // pair — this is the dedupe key for ingestion.
+  providerMatchId String   @map("provider_match_id")
+  matchDate       String   @map("match_date") // provider `date` field (YYYY-MM-DD-ish, kept verbatim)
+  name            String // e.g. "India vs Australia"
+  matchType       String?  @map("match_type")
+  // Normalized status: SCHEDULED | LIVE | COMPLETED | UNKNOWN.
+  // Provider's raw status string is preserved inside snapshot payloads.
+  status          String   @default("UNKNOWN")
+  venue           String?
+  date            String?
+  dateTimeGMT     String?  @map("date_time_gmt")
+  teamA           String?  @map("team_a")
+  teamB           String?  @map("team_b")
+  tossWinner      String?  @map("toss_winner")
+  tossChoice      String?  @map("toss_choice")
+  matchWinner     String?  @map("match_winner")
+  matchStarted    Boolean  @default(false) @map("match_started")
+  matchEnded      Boolean  @default(false) @map("match_ended")
+  seriesId        Int?     @map("series_id")
+  // Last time this match appeared in any provider response — used to
+  // detect stale/disappeared matches WITHOUT auto-completing them.
+  lastSeenAt      DateTime @map("last_seen_at")
+  // Last successful provider fetch for this match (any endpoint).
+  lastFetchAt     DateTime? @map("last_fetch_at")
+  // Last fetch error message for this match (null after a success).
+  lastFetchError  String?   @map("last_fetch_error")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  snapshots ProviderMatchSnapshot[]
+
+  @@unique([providerMatchId, matchDate])
+  @@index([status, lastSeenAt])
+  @@map("provider_matches")
+}
+
+model ProviderMatchSnapshot {
+  id        String   @id @default(cuid())
+  matchId   String   @map("match_id") // → ProviderMatch.id (our row, not provider id)
+  // Which provider call produced this snapshot:
+  // 'current_matches' | 'match_info' | 'match_scorecard'
+  source    String
+  // Normalized ProviderMatchDto JSON — never raw provider payload, never
+  // credentials. Latest row per match is the read model.
+  payload   Json
+  fetchedAt DateTime @default(now()) @map("fetched_at")
+
+  match ProviderMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, fetchedAt])
+  @@map("provider_match_snapshots")
+}
