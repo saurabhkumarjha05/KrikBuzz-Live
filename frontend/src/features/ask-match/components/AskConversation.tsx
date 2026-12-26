@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Sparkles, Info, AlertTriangle, RotateCcw } from 'lucide-react'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
+import { SpeakButton } from './SpeakButton'
 import type { AskTurn } from '../useAskMatch'
 
 // Exact refusal strings exported by the backend askService — used only to
@@ -125,15 +126,20 @@ export function AskConversation({ turns, userName, onRetry }: AskConversationPro
                     ? 'Unsupported question'
                     : 'Krikbuzz Match AI'}
                 </span>
-                <p
-                  className={`mt-1 font-body text-body-md text-pretty ${
-                    t.answer && REFUSAL_TEXTS.has(t.answer)
-                      ? 'text-on-warning-container'
-                      : 'text-on-surface'
-                  }`}
-                >
-                  {t.answer}
-                </p>
+                <div className="flex items-start justify-between gap-2">
+                  <p
+                    className={`font-body text-body-md text-pretty ${
+                      t.answer && REFUSAL_TEXTS.has(t.answer)
+                        ? 'text-on-warning-container'
+                        : 'text-on-surface'
+                    }`}
+                  >
+                    {t.answer}
+                  </p>
+                  {t.answer && !REFUSAL_TEXTS.has(t.answer) && (
+                    <SpeakButton text={t.answer} />
+                  )}
+                </div>
               </div>
             </div>
           )}

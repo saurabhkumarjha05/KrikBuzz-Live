@@ -12,6 +12,7 @@ import type {
   CommentaryDto,
   MatchSummaryResponse,
 } from '../../types/match'
+import { cacheScorecard, getCachedScorecard } from '../../lib/offlineCache'
 
 export type ConnectionState =
   | 'connecting'
@@ -28,6 +29,10 @@ export interface LiveMatchState {
   connState: ConnectionState
   loading: boolean
   error: string | null
+  /** True when showing the last cached scorecard (no live connection). */
+  offline: boolean
+  /** Timestamp of the cached data when offline, else null. */
+  cachedAt: number | null
 }
 
 /** Retained ball window — covers any innings plus reconnect replay overlap. */
@@ -92,11 +97,14 @@ export function useLiveMatch(matchId = LIVE_MATCH_ID) {
     connState: 'connecting',
     loading: true,
     error: null,
+    offline: false,
+    cachedAt: null,
   })
 
   const wsRef = useRef<WebSocket | null>(null)
   const lastSeqRef = useRef(0)
   const seenSeqsRef = useRef(new Set<number>())
+  const ballsRef = useRef<BallDto[]>([])
   const summaryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const attemptRef = useRef(0)
@@ -108,7 +116,9 @@ export function useLiveMatch(matchId = LIVE_MATCH_ID) {
     try {
       const summary = await getMatchSummary(matchId)
       if (cancelledRef.current) return
-      setState((s) => ({ ...s, summary }))
+      setState((s) => ({ ...s, summary, offline: false, cachedAt: null }))
+      // Snapshot for offline viewing — safe GET data only, never mutations.
+      cacheScorecard(matchId, summary, ballsRef.current)
     } catch {
       // Score refresh is best-effort; the next ball event retries.
     }
@@ -132,7 +142,9 @@ export function useLiveMatch(matchId = LIVE_MATCH_ID) {
     setState((s) => {
       const next = [...s.balls, ball]
       next.sort((a, b) => a.seq - b.seq)
-      return { ...s, balls: next.slice(-KEEP_BALLS) }
+      const kept = next.slice(-KEEP_BALLS)
+      ballsRef.current = kept
+      return { ...s, balls: kept }
     })
     scheduleSummaryRefresh()
   }, [scheduleSummaryRefresh])
@@ -241,6 +253,8 @@ export function useLiveMatch(matchId = LIVE_MATCH_ID) {
       const retained = tail.balls
       lastSeqRef.current = tail.maxSeq
       seenSeqsRef.current = new Set(retained.map((b) => b.seq))
+      ballsRef.current = retained
+      cacheScorecard(matchId, summary, retained)
 
       setState((s) => ({
         ...s,
@@ -265,6 +279,21 @@ export function useLiveMatch(matchId = LIVE_MATCH_ID) {
       connect()
     } catch {
       if (cancelledRef.current) return
+      // Offline fallback: serve the last cached scorecard, clearly marked
+      // stale — never presented as live.
+      const cached = getCachedScorecard(matchId)
+      if (cached?.summary) {
+        setState((s) => ({
+          ...s,
+          summary: cached.summary as MatchSummaryResponse,
+          balls: (cached.balls as BallDto[]) ?? [],
+          loading: false,
+          error: null,
+          offline: true,
+          cachedAt: cached.savedAt,
+        }))
+        return
+      }
       setState((s) => ({
         ...s,
         loading: false,

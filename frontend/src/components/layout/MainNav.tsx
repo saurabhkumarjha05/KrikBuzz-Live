@@ -28,7 +28,7 @@ interface NavDestination {
 
 const destinations: readonly NavDestination[] = [
   { to: '/', label: 'Home', shortLabel: 'Home', icon: Home, end: true },
-  { to: '/live', label: 'Live Match', shortLabel: 'Live', icon: Radio },
+  { to: '/live', label: 'Interactive Demo', shortLabel: 'Demo', icon: Radio },
   { to: '/predictions', label: 'Predictions', shortLabel: 'Predict', icon: Target },
   { to: '/leaderboard', label: 'Leaderboard', shortLabel: 'Ranks', icon: Trophy },
   { to: '/chat', label: 'Fan Chat', shortLabel: 'Chat', icon: MessageCircle },

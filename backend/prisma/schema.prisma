@@ -234,3 +234,21 @@ model ProviderMatchSnapshot {
   @@index([matchId, fetchedAt])
   @@map("provider_match_snapshots")
 }
+
+// Web Push subscriptions for wicket alerts. One row per browser endpoint;
+// endpoint is globally unique (Push API contract). No auth required to
+// subscribe — the endpoint itself is the capability.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userId    String?  @map("user_id")
+  matchId   String?  @map("match_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([matchId])
+  @@index([userId])
+  @@map("push_subscriptions")
+}

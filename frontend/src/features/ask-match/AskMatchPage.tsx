@@ -3,7 +3,7 @@ import { Sparkles } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
 import { PageContainer } from '../../components/common/PageContainer'
 import { PageHeader } from '../../components/common/PageHeader'
-import { LiveBadge } from '../../components/ui/Badge'
+import { LiveBadge, SimulatedBadge } from '../../components/ui/Badge'
 import { getMatchSummary, LIVE_MATCH_ID } from '../../services/matches'
 import type { MatchSummaryResponse } from '../../types/match'
 import { useAskMatch } from './useAskMatch'
@@ -60,6 +60,7 @@ export function AskMatchPage() {
               </span>
             )}
             {summary?.match.status === 'LIVE' && <LiveBadge />}
+            <SimulatedBadge />
           </div>
         }
       />

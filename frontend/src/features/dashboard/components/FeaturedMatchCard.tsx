@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import type { BallDto, MatchSummaryResponse } from '../../../types/match'
 import { DeliveryChip } from '../../../components/match/DeliveryChip'
-import { LiveBadge } from '../../../components/ui/Badge'
+import { LiveBadge, SimulatedBadge } from '../../../components/ui/Badge'
+import { LIVE_MATCH_ID } from '../../../services/matches'
 import { inningsInCycle, ordinal, overLabel } from '../../../utils/match'
 
 interface FeaturedMatchCardProps {
@@ -68,6 +69,7 @@ export function FeaturedMatchCard({ summary, balls }: FeaturedMatchCardProps) {
               {statusLabel}
             </span>
           )}
+          {match.id === LIVE_MATCH_ID && <SimulatedBadge />}
           <span className="font-label text-label-md text-on-surface-variant">
             {match.teamOne} vs {match.teamTwo}
           </span>

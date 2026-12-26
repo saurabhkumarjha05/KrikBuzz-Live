@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import { MainNav } from '../components/layout/MainNav'
 import { AppBackground } from '../components/common/AppBackground'
+import { InstallPrompt } from '../components/pwa/InstallPrompt'
 
 export function AppLayout() {
   return (
@@ -11,6 +12,7 @@ export function AppLayout() {
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
+      <InstallPrompt />
     </div>
   )
 }

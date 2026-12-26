@@ -213,12 +213,16 @@ export function RealMatchesSection() {
   const { matches, loading, error, reload } = useProviderMatches()
 
   return (
-    <section className="flex flex-col gap-gutter-md">
+    <section
+      id="live-cricket"
+      className="flex flex-col gap-gutter-md scroll-mt-24"
+    >
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
         <div>
-          <h2 className="font-headline text-headline-md text-on-surface">Real Matches</h2>
+          <h2 className="font-headline text-headline-md text-on-surface">Live Cricket</h2>
           <p className="font-body text-body-sm text-on-surface-variant">
-            Live fixtures via CricketData — scorecard updates, not ball-by-ball.
+            Real fixtures via CricketData — scorecard and summary updates.
+            Ball-by-ball delivery data is not provided by the source.
           </p>
         </div>
         <Badge tone="neutral">

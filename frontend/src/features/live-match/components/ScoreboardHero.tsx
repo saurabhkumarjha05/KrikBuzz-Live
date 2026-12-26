@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 import type { BallDto, MatchSummaryResponse } from '../../../types/match'
 import { DeliveryChip } from '../../../components/match/DeliveryChip'
-import { LiveBadge } from '../../../components/ui/Badge'
+import { LiveBadge, SimulatedBadge } from '../../../components/ui/Badge'
+import { LIVE_MATCH_ID } from '../../../services/matches'
 import { inningsInCycle, ordinal, overLabel } from '../../../utils/match'
 import { ConnectionBadge } from './ConnectionBadge'
 import type { ConnectionState } from '../useLiveMatch'
@@ -60,6 +61,7 @@ export function ScoreboardHero({ summary, balls, venue, connState }: ScoreboardH
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-md">
         <div className="flex flex-wrap items-center gap-gutter-sm">
           {statusChip(match.status)}
+          {match.id === LIVE_MATCH_ID && <SimulatedBadge />}
           <ConnectionBadge state={connState} />
           <h1 className="font-headline text-headline-sm text-on-surface">
             {match.teamOne} vs {match.teamTwo}

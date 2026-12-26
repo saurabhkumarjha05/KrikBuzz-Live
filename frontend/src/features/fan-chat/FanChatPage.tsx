@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { PageContainer } from '../../components/common/PageContainer'
 import { PageHeader } from '../../components/common/PageHeader'
 import { ConnectionBadge } from '../live-match/components/ConnectionBadge'
-import { LiveBadge } from '../../components/ui/Badge'
+import { LiveBadge, SimulatedBadge } from '../../components/ui/Badge'
 import { getMatchSummary, LIVE_MATCH_ID } from '../../services/matches'
 import type { MatchSummaryResponse } from '../../types/match'
 import { useChat } from './useChat'
@@ -45,6 +45,7 @@ export function FanChatPage() {
         actions={
           <div className="flex items-center gap-gutter-sm">
             {summary?.match.status === 'LIVE' && <LiveBadge />}
+            <SimulatedBadge />
             <ConnectionBadge state={chat.conn} />
           </div>
         }

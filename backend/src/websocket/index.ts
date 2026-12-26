@@ -15,6 +15,7 @@ import { WebSocketServer, type WebSocket } from 'ws'
 import { prisma } from '../config/database.js'
 import { getBallsSince } from '../repositories/ball.repository.js'
 import type { Ball } from '../generated/prisma/client.js'
+import { notifyWicket } from '../modules/push/pushService.js'
 
 export interface BallEventPayload {
   type: 'ball'
@@ -157,6 +158,11 @@ async function handleConnection(ws: WebSocket, requestUrl: string): Promise<void
 
 /** Deliver a persisted ball to every connected client of that match. */
 export function broadcastToMatch(matchId: string, ball: Ball): void {
+  // Wicket push alerts — fire-and-forget, never blocks fan-out. The push
+  // module dedupes per match+seq and no-ops when VAPID is unconfigured.
+  if (ball.wickets > 0) {
+    void notifyWicket(matchId, ball)
+  }
   const set = rooms.get(matchId)
   if (!set) return
   for (const state of set) {

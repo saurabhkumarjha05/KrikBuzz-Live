@@ -6,7 +6,7 @@ import { PageHeader } from '../../components/common/PageHeader'
 import { LoadingState } from '../../components/common/LoadingState'
 import { ErrorState } from '../../components/common/FeedbackStates'
 import { Button } from '../../components/ui/Button'
-import { LiveBadge } from '../../components/ui/Badge'
+import { LiveBadge, SimulatedBadge } from '../../components/ui/Badge'
 import { getLeaderboard } from '../../services/predictions'
 import { getMatchSummary, LIVE_MATCH_ID } from '../../services/matches'
 import type { LeaderboardEntry } from '../../types/prediction'
@@ -66,6 +66,7 @@ export function LeaderboardPage() {
         actions={
           <div className="flex items-center gap-gutter-sm">
             {match?.status === 'LIVE' && <LiveBadge />}
+            <SimulatedBadge />
             <Button variant="secondary" size="sm" onClick={() => void load()}>
               Refresh
             </Button>

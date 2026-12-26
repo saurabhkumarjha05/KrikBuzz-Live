@@ -5,6 +5,7 @@ import { PageHeader } from '../../components/common/PageHeader'
 import { LoadingState } from '../../components/common/LoadingState'
 import { EmptyState, ErrorState } from '../../components/common/FeedbackStates'
 import { Button } from '../../components/ui/Button'
+import { SimulatedBadge } from '../../components/ui/Badge'
 import { Radio, History, Star } from 'lucide-react'
 import { useLiveMatch } from '../live-match/useLiveMatch'
 import { LIVE_MATCH_ID } from '../../services/matches'
@@ -63,20 +64,23 @@ export function PredictionsPage() {
         title="Next-Over Predictions"
         subtitle={headerSubtitle}
         actions={
-          myEntry ? (
-            <div className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container px-gutter-md py-2">
-              <Star className="size-4 text-primary" aria-hidden />
-              <span className="font-body text-body-sm text-on-surface-variant">
-                Your points:{' '}
-              </span>
-              <span className="font-headline text-headline-sm tabular-nums text-primary">
-                {myEntry.points}
-              </span>
-              <span className="font-body text-body-sm tabular-nums text-on-surface-variant">
-                ({myEntry.settledPredictions} settled)
-              </span>
-            </div>
-          ) : undefined
+          <div className="flex items-center gap-2">
+            <SimulatedBadge />
+            {myEntry && (
+              <div className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container px-gutter-md py-2">
+                <Star className="size-4 text-primary" aria-hidden />
+                <span className="font-body text-body-sm text-on-surface-variant">
+                  Your points:{' '}
+                </span>
+                <span className="font-headline text-headline-sm tabular-nums text-primary">
+                  {myEntry.points}
+                </span>
+                <span className="font-body text-body-sm tabular-nums text-on-surface-variant">
+                  ({myEntry.settledPredictions} settled)
+                </span>
+              </div>
+            )}
+          </div>
         }
       />
 

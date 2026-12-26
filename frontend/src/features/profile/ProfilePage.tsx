@@ -4,6 +4,7 @@ import { BadgeCheck, Crown, LogOut, ShieldCheck, Trophy } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext'
 import { PageContainer } from '../../components/common/PageContainer'
 import { PageHeader } from '../../components/common/PageHeader'
+import { WicketAlertsToggle } from '../../components/pwa/WicketAlertsToggle'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -48,7 +49,13 @@ export function ProfilePage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Profile" subtitle="Your account and prediction standing." />
+      <PageHeader title="Profile" subtitle="Your account, alerts and prediction standing." />
+
+      {/* Notification settings */}
+      <section className="mb-gutter-lg rounded-xl border border-outline-variant bg-surface-container p-gutter-lg shadow-card">
+        <h2 className="mb-2 font-headline text-body-lg font-bold text-on-surface">Notifications</h2>
+        <WicketAlertsToggle matchId="demo" />
+      </section>
 
       <div className="flex flex-col gap-gutter-lg">
         {/* Identity header */}

@@ -42,3 +42,16 @@ export function LiveBadge({ label = 'LIVE', className = '' }: { label?: string; 
     </Badge>
   )
 }
+
+/**
+ * Marks content as SIMULATED demo data — visually distinct from the LIVE
+ * status badge so simulated ball-by-ball events are never mistaken for
+ * real cricket. Keyed off the match id, never team names or status.
+ */
+export function SimulatedBadge({ className = '' }: { className?: string }) {
+  return (
+    <Badge tone="warning" className={className}>
+      Simulated
+    </Badge>
+  )
+}

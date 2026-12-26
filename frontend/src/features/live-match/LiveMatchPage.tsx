@@ -15,7 +15,7 @@ import { ScorecardPanel } from './components/ScorecardPanel'
 import { MatchInfoPanel } from './components/MatchInfoPanel'
 
 export function LiveMatchPage() {
-  const { summary, balls, commentaries, venue, connState, loading, error, reload, reconnect } =
+  const { summary, balls, commentaries, venue, connState, loading, error, reload, reconnect, offline, cachedAt } =
     useLiveMatch(LIVE_MATCH_ID)
   const [tab, setTab] = useState('commentary')
 
@@ -84,7 +84,19 @@ export function LiveMatchPage() {
             </div>
           </section>
 
-          {connState === 'disconnected' && (
+          {offline && (
+            <div className="flex items-center justify-between gap-gutter-md rounded-lg border border-tertiary bg-tertiary-container px-gutter-md py-3">
+              <p className="font-body text-body-sm text-on-tertiary-container">
+                Offline — showing last updated score
+                {cachedAt ? ` (${new Date(cachedAt).toLocaleTimeString()})` : ''}. Live updates resume when you reconnect.
+              </p>
+              <Button variant="secondary" size="sm" onClick={reconnect}>
+                Reconnect
+              </Button>
+            </div>
+          )}
+
+          {connState === 'disconnected' && !offline && (
             <div className="flex items-center justify-between gap-gutter-md rounded-lg border border-error bg-error-container px-gutter-md py-3">
               <p className="font-body text-body-sm text-on-error-container">
                 Live updates are offline. Scores may be stale.

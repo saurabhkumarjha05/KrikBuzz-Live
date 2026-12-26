@@ -51,6 +51,12 @@ const envSchema = z.object({
   CRICKETDATA_TIMEOUT_MS: z.coerce.number().int().min(1000).default(8000),
   CRICKETDATA_CACHE_TTL_MS: z.coerce.number().int().min(0).default(10000),
   CRICKETDATA_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
+  // Web Push (VAPID) for wicket alerts. All three must be set to enable
+  // push; when unset the feature is disabled and subscribe returns 503.
+  // VAPID_PRIVATE_KEY must never reach the frontend.
+  VAPID_PUBLIC_KEY: z.string().min(1).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+  VAPID_SUBJECT: z.string().default('mailto:admin@krikbuzz.live'),
 })
 
 export type Env = z.infer<typeof envSchema>

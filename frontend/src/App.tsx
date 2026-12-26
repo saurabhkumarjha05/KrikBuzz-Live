@@ -11,10 +11,13 @@ import { FanChatPage } from './features/fan-chat/FanChatPage'
 import { AskMatchPage } from './features/ask-match/AskMatchPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { AdminPage } from './features/admin/AdminPage'
+import { OpeningSplash } from './components/pwa/OpeningSplash'
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <>
+      <OpeningSplash />
+      <BrowserRouter>
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<AuthPage />} />
@@ -45,6 +48,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </>
   )
 }
