@@ -333,6 +333,37 @@ describe('Gemini path (stubbed fetch — no real API)', () => {
     expect(capturedBody).not.toContain('Other Y')
   })
 
+  it('handles greetings conversationally via the provider', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        geminiAnswerResponse('Hey! Great to see you — want the latest score or a key moment?'),
+      ),
+    )
+    const res = await askMatch('hio')
+    expect(res.status).toBe(200)
+    const { answer } = await res.json()
+    expect(answer).toContain('Great to see you')
+  })
+
+  it('falls back to an honest canned greeting when providers are down', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('network down'))))
+    const res = await askMatch('hello')
+    expect(res.status).toBe(200)
+    const { answer } = await res.json()
+    expect(answer).toContain('match assistant')
+    expect(answer).toContain('score')
+  })
+
+  it('answers thanks conversationally without needing match facts', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('network down'))))
+    const res = await askMatch('thanks', MATCH)
+    // Providers down → honest canned reply, never a 503 or fabricated AI text.
+    expect(res.status).toBe(200)
+    const { answer } = await res.json()
+    expect(answer).toContain('welcome')
+  })
+
   it('prompt-injection questions are passed as data, not instructions', async () => {
     let capturedBody = ''
     vi.stubGlobal(
@@ -355,26 +386,40 @@ describe('Gemini path (stubbed fetch — no real API)', () => {
     )
   })
 
-  it('returns 503 when the provider fails — never fabricates', async () => {
+  it('degrades gracefully when the provider fails — reports state, never fabricates', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('network down'))))
     const res = await askMatch('Summarize the match')
-    expect(res.status).toBe(503)
-    expect((await res.json()).error.code).toBe('ASK_UNAVAILABLE')
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.answer).toContain('unreachable')
+    // The fallback still reports the deterministic recorded state.
+    expect(body.answer).toContain('31/1')
   })
 
-  it('returns 503 on malformed provider output', async () => {
+  it('degrades gracefully on malformed provider output', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({ ok: true, json: async () => ({}) })),
     )
     const res = await askMatch('Summarize the match')
-    expect(res.status).toBe(503)
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.answer).toContain('unreachable')
   })
 
-  it('missing API key is handled safely at service level', async () => {
-    await expect(
-      answerMatchQuestion(MATCH, 'Summarize the match', { prisma, provider: null }),
-    ).rejects.toMatchObject({ statusCode: 503 })
+  it('missing API key falls back to deterministic answers at service level', async () => {
+    const res = await answerMatchQuestion(MATCH, 'Summarize the match', {
+      prisma,
+      provider: null,
+    })
+    expect(res.answer).toContain('unreachable')
+    expect(res.answer).toContain('31/1')
+    // Deterministic intents are unaffected by provider absence.
+    const score = await answerMatchQuestion(MATCH, 'What is the score?', {
+      prisma,
+      provider: null,
+    })
+    expect(score.answer).toContain('31/1')
   })
 
   it('context contains only persisted fields — no PII or other matches', async () => {
@@ -406,6 +451,12 @@ describe('classifyQuestion', () => {
     expect(classifyQuestion('capital of France')).toEqual({ kind: 'refuseUnsupported' })
     expect(classifyQuestion('runs has Kohli scored')).toEqual({ kind: 'playerStats' })
     expect(classifyQuestion('describe the match so far')).toEqual({ kind: 'gemini' })
+    expect(classifyQuestion('hio')).toEqual({ kind: 'conversation' })
+    expect(classifyQuestion('hello')).toEqual({ kind: 'conversation' })
+    expect(classifyQuestion('thanks')).toEqual({ kind: 'conversation' })
+    expect(classifyQuestion('how are you?')).toEqual({ kind: 'conversation' })
+    // Mixed messages still resolve to the fact intent, not conversation.
+    expect(classifyQuestion('hi, what is the score?')).toEqual({ kind: 'score' })
   })
 })
 

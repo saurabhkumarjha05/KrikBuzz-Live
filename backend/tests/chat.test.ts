@@ -236,14 +236,46 @@ describe('POST /api/matches/:id/chat', () => {
     expect(count).toBe(0)
   })
 
-  it('fails closed with 503 when the moderation provider is unavailable', async () => {
+  it('approves clearly safe messages via deterministic fallback when providers are down', async () => {
     stubFetch(() => Promise.reject(new Error('network down')))
     const res = await postChat(fanToken, 'hello again')
-    expect(res.status).toBe(503)
-    expect((await res.json()).error.code).toBe('MODERATION_UNAVAILABLE')
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.message.text).toBe('hello again')
+    const db = await prisma.chatMessage.findUniqueOrThrow({
+      where: { id: body.message.id },
+    })
+    expect(db.moderationStatus).toBe('APPROVED')
   })
 
-  it('fails closed with 503 on malformed moderation responses', async () => {
+  it('rejects prohibited content via fallback when providers are down — never approves blindly', async () => {
+    stubFetch(() => Promise.reject(new Error('network down')))
+    const res = await postChat(fanToken, 'fuck this umpire, you are useless')
+    expect(res.status).toBe(422)
+    expect((await res.json()).error.code).toBe('MODERATION_REJECTED')
+    const count = await prisma.chatMessage.count({
+      where: { matchId: MATCH_ID, text: 'fuck this umpire, you are useless' },
+    })
+    expect(count).toBe(0)
+  })
+
+  it('rejects link/spam content via fallback when providers are down', async () => {
+    stubFetch(() => Promise.reject(new Error('network down')))
+    const res = await postChat(fanToken, 'free money at https://spam.example now')
+    expect(res.status).toBe(422)
+    expect((await res.json()).error.code).toBe('MODERATION_REJECTED')
+  })
+
+  it('rejects ambiguous content gracefully (422, understandable message) when providers are down', async () => {
+    stubFetch(() => Promise.reject(new Error('network down')))
+    const res = await postChat(fanToken, '🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥')
+    expect(res.status).toBe(422)
+    const body = await res.json()
+    expect(body.error.code).toBe('MODERATION_REJECTED')
+    expect(body.error.message).toContain('busy')
+  })
+
+  it('approves safe messages via fallback on malformed moderation responses', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({
@@ -252,7 +284,7 @@ describe('POST /api/matches/:id/chat', () => {
       })),
     )
     const res = await postChat(fanToken, 'malformed test')
-    expect(res.status).toBe(503)
+    expect(res.status).toBe(201)
   })
 
   it('enforces exactly 5 messages per 10s — 6th gets 429', { timeout: 20000 }, async () => {

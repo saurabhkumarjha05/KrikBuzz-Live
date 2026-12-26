@@ -6,10 +6,13 @@ import { prisma } from '../../config/database.js'
 import { ModerationStatus } from '../../generated/prisma/enums.js'
 import { AppError } from '../../utils/AppError.js'
 import {
+  MODERATION_BUSY_REASON,
   ModerationRejectedError,
   ModerationUnavailableError,
+  deterministicModeration,
   getModerator,
   type ModerationProvider,
+  type ModerationResult,
 } from './moderation.js'
 
 export interface ChatMessageDto {
@@ -49,14 +52,27 @@ export async function submitChatMessage(
   })
   if (!match) throw new AppError(404, 'MATCH_NOT_FOUND', 'Match not found')
 
-  let verdict
+  let verdict: ModerationResult
   try {
     verdict = await moderator.moderate(input.text)
   } catch (err) {
     if (err instanceof ModerationUnavailableError) {
-      throw new AppError(503, 'MODERATION_UNAVAILABLE', 'Chat moderation is temporarily unavailable')
+      // Every AI provider is down — fall back to conservative deterministic
+      // moderation instead of an unexplained 503. Clearly safe text is
+      // approved, obvious violations are rejected, and anything ambiguous
+      // is rejected with an understandable busy message. Nothing is
+      // blindly approved.
+      const fb = deterministicModeration(input.text)
+      if (fb.verdict === 'uncertain') {
+        throw new ModerationRejectedError(MODERATION_BUSY_REASON)
+      }
+      verdict =
+        fb.verdict === 'approve'
+          ? { approved: true }
+          : { approved: false, reason: fb.reason }
+    } else {
+      throw err
     }
-    throw err
   }
 
   if (!verdict.approved) {

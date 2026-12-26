@@ -181,7 +181,13 @@ matchesRouter.post(
       res.status(201).json({ message })
     } catch (err) {
       if (err instanceof ModerationRejectedError) {
-        next(new AppError(422, 'MODERATION_REJECTED', 'Message rejected by moderation'))
+        next(
+          new AppError(
+            422,
+            'MODERATION_REJECTED',
+            err.reason || 'Message rejected by moderation',
+          ),
+        )
         return
       }
       next(err)

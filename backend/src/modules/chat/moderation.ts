@@ -42,6 +42,56 @@ export class ModerationRejectedError extends Error {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Deterministic fallback — used ONLY when every AI provider is unavailable.
+//
+// Conservative by design:
+//   approve   — clearly safe plain text (letters/numbers/common punctuation)
+//   reject    — obvious prohibited content or spam/link patterns
+//   uncertain — anything else (emoji, symbols, mixed scripts, heavy
+//               repetition). The caller rejects these gracefully; they are
+//               NEVER silently approved.
+// ---------------------------------------------------------------------------
+
+export type FallbackVerdict =
+  | { verdict: 'approve' }
+  | { verdict: 'reject'; reason: string }
+  | { verdict: 'uncertain' }
+
+export const MODERATION_BUSY_REASON =
+  'Chat moderation is busy right now — please try again in a moment.'
+
+const FALLBACK_PROHIBITED_RE = new RegExp(
+  [
+    'kill\\s+yourself', '\\bkys\\b', 'nigg[ae]r', 'fagg?ot', '\\bfag\\b',
+    'chink', '\bspic\\b', '\bkike\\b', 'r[a4]pe', '\bnazi\\b', 'hitler',
+    'go\\s+die', 'porn', 'casino', 'crypto', 'free\\s+money',
+    '\\bdm\\s+me\\b', 'whatsapp', 'telegram', 'onlyfans',
+    '\\bfuck\\w*', '\bshit\\w*', '\bbitch\\w*', 'asshole', 'bastard',
+    '\\bcum\\b', '\bsex\\b', '\bbetting\\b', '\bviagra\\b', '\bcialis\\b',
+    'buy\\s+(?:now|followers|likes)', 'follow\\s+(?:me|for)\\b',
+    'subscribe', 'click\\s+(?:the\\s+)?link', 'act\\s+now',
+  ].join('|'),
+  'i',
+)
+
+const FALLBACK_URL_RE = /(?:https?:\/\/|www\.)\S+/i
+const FALLBACK_SAFE_RE = /^[\p{L}\p{N}\s.,!?'’()\-–—+&]*$/u
+
+export function deterministicModeration(text: string): FallbackVerdict {
+  const t = text.trim()
+  if (!t) return { verdict: 'uncertain' }
+  if (FALLBACK_PROHIBITED_RE.test(t) || FALLBACK_URL_RE.test(t)) {
+    return { verdict: 'reject', reason: 'Message violates chat guidelines' }
+  }
+  if (!FALLBACK_SAFE_RE.test(t)) return { verdict: 'uncertain' }
+  // Spam heuristics: long unbroken tokens, punctuation floods, char runs.
+  if (/\S{25,}/.test(t) || /([^\w\s])\1{5,}/.test(t) || /(.)\1{11,}/.test(t)) {
+    return { verdict: 'uncertain' }
+  }
+  return { verdict: 'approve' }
+}
+
 const MODERATION_TIMEOUT_MS = 8000
 const MAX_INPUT_CHARS = 500
 

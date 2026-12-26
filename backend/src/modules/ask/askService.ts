@@ -51,6 +51,7 @@ type Intent =
   | { kind: 'playerStats' }
   | { kind: 'refusePrediction' }
   | { kind: 'refuseUnsupported' }
+  | { kind: 'conversation' }
   | { kind: 'gemini' }
 
 const OVER_RUNS_RE =
@@ -83,6 +84,16 @@ const MATCH_KEYWORDS_RE =
 
 const PLAYER_STATS_RE =
   /\b(?:runs|wickets|century|fifty|half.?century|duck|scores?|strike rate|batting|bowling|average|economy)\b/i
+
+// Casual conversation — greetings, thanks and small talk. Anchored patterns
+// only match messages that are ENTIRELY conversational, so "hi, what's the
+// score?" still resolves to the deterministic score intent.
+const GREETING_RE =
+  /^(?:hi+|h+ello+|hey+|hiya|howdy|yo|sup|hio|helo+|heyy+|greetings|good\s+(?:morning|afternoon|evening|day)|namaste|hola)\b[\s!.,?…]*$/i
+const THANKS_RE =
+  /^(?:thanks|thank\s+you|thx|ty|cheers|appreciated?|nice|awesome|great|wow|lol|bravo|well played)\b[\s!.,?…]*$/i
+const SMALLTALK_RE =
+  /\bhow are you\b|\bhow'?s it going\b|\bwhat'?s up\b|\bhow are things\b|\bhow do you do\b/i
 
 /** Common capitalized words that are NOT player names. */
 const NAME_STOPWORDS = new Set([
@@ -166,6 +177,9 @@ export function classifyQuestion(question: string): Intent {
   if (MATCH_INFO_RE.test(q)) return { kind: 'matchInfo' }
   if (LEADERBOARD_RE.test(q)) return { kind: 'leaderboard' }
   if (PREDICTION_RE.test(q)) return { kind: 'refusePrediction' }
+  if (GREETING_RE.test(q) || THANKS_RE.test(q) || SMALLTALK_RE.test(q)) {
+    return { kind: 'conversation' }
+  }
   if (!MATCH_KEYWORDS_RE.test(q)) return { kind: 'refuseUnsupported' }
 
   return { kind: 'gemini' }
@@ -412,6 +426,35 @@ function matchKnownPlayer(
 }
 
 // ---------------------------------------------------------------------------
+// Conversational fallbacks — honest canned replies used when no AI provider
+// is reachable. They never pretend to be AI-generated analysis; they simply
+// greet back and point the fan at the deterministic facts that always work.
+// ---------------------------------------------------------------------------
+
+export function conversationalFallback(question: string): string {
+  const q = question.trim()
+  if (THANKS_RE.test(q)) {
+    return "You're welcome! Glad I could help — ask me anything about the live match."
+  }
+  if (GREETING_RE.test(q)) {
+    return 'Hello! I am your match assistant — ask me about the live score, overs, wickets or any moment from this match.'
+  }
+  if (SMALLTALK_RE.test(q)) {
+    return "I'm doing well, thanks for asking! Ready when you are — want the latest score or a key moment from the match?"
+  }
+  return 'Happy to chat! For live cricket facts, just ask about the score, overs or any moment from this match.'
+}
+
+/** Graceful degradation for analysis questions when every AI provider is down. */
+function analysisUnavailableAnswer(match: Match, score: MatchScore): string {
+  const current = score.current
+  const state = current
+    ? `${battingTeamName(match, score, current.innings)} are ${current.runs}/${current.wickets} after ${current.oversDisplay} overs.`
+    : 'No deliveries have been bowled yet.'
+  return `My deeper match-analysis assistant is unreachable right now, but the latest recorded state is: ${state} For anything specific — score, overs, last balls — just ask directly.`
+}
+
+// ---------------------------------------------------------------------------
 // Orchestration
 // ---------------------------------------------------------------------------
 
@@ -444,6 +487,28 @@ export async function answerMatchQuestion(
       }
       const lines = top.map((e, i) => `${i + 1}. ${e.name} — ${e.points} pts (${e.settled} settled)`).join('; ')
       return { answer: `Prediction leaderboard: ${lines}.` }
+    }
+    case 'conversation': {
+      // Casual chat needs no ball data — a light match summary is enough
+      // context for the provider to reply naturally.
+      if (!provider) {
+        return { answer: conversationalFallback(question) }
+      }
+      try {
+        const answer = await provider.answer(question, {
+          match: {
+            teamOne: match.teamOne,
+            teamTwo: match.teamTwo,
+            venue: match.venue,
+            status: match.status,
+          },
+          note: 'The fan sent a greeting or casual message, not a cricket fact question — reply briefly and naturally.',
+        })
+        return { answer }
+      } catch (err) {
+        log(`ask provider failed for match ${matchId}: ${err instanceof Error ? err.message : String(err)}`)
+        return { answer: conversationalFallback(question) }
+      }
     }
   }
 
@@ -599,6 +664,9 @@ export async function answerMatchQuestion(
     }
 
     case 'gemini': {
+      if (!provider) {
+        return { answer: analysisUnavailableAnswer(match, score) }
+      }
       // Bounded fetches only: current-innings balls (batter stats + context),
       // the last 12 deliveries (recentDeliveries context) and the distinct
       // player-name set (unknown-player guard) — never the full history.
@@ -612,16 +680,13 @@ export async function answerMatchQuestion(
         return { answer: CANT_ANSWER }
       }
 
-      if (!provider) {
-        throw new AppError(503, 'ASK_UNAVAILABLE', 'Match assistant is temporarily unavailable')
-      }
       const context = await buildMatchContext(prisma, match, score, currentBalls, tail)
       try {
         const answer = await provider.answer(question, context)
         return { answer }
       } catch (err) {
         log(`ask provider failed for match ${matchId}: ${err instanceof Error ? err.message : String(err)}`)
-        throw new AppError(503, 'ASK_UNAVAILABLE', 'Match assistant is temporarily unavailable')
+        return { answer: analysisUnavailableAnswer(match, score) }
       }
     }
   }
