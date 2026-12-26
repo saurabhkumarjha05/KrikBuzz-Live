@@ -1,8 +1,20 @@
 import axios, { AxiosError } from 'axios'
 import { AUTH_EXPIRED_EVENT, clearSession, getSession } from './session'
 
+// VITE_API_URL may be a bare origin (https://api.example.com) or already
+// include the /api mount path. Normalize so service calls like
+// api.get('/matches') always resolve under /api in production.
+const rawBaseUrl = ((import.meta.env.VITE_API_URL as string | undefined) ?? '/api').replace(
+  /\/+$/,
+  '',
+)
+const apiBaseUrl =
+  /^https?:\/\//.test(rawBaseUrl) && !rawBaseUrl.endsWith('/api')
+    ? `${rawBaseUrl}/api`
+    : rawBaseUrl || '/api'
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '/api',
+  baseURL: apiBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
