@@ -48,22 +48,32 @@ function groupBallsByOver(balls: Ball[]): Map<string, Ball[]> {
  * Safe to call after every ball, on startup, or concurrently.
  */
 export async function settleCompletedOvers(matchId: string): Promise<SettlementResult[]> {
-  const match = await prisma.match.findUnique({ where: { id: matchId } })
+  const match = await prisma.match.findUnique({
+    where: { id: matchId },
+    select: { oversPerInnings: true },
+  })
   if (!match) return []
   const oversPerInnings = match.oversPerInnings ?? 20
 
-  const [balls, pending] = await Promise.all([
-    prisma.ball.findMany({
-      where: { matchId },
-      orderBy: { seq: 'asc' },
-    }),
-    prisma.prediction.findMany({
-      where: { matchId, status: PredictionStatus.PENDING },
-      select: { innings: true, over: true },
-    }),
-  ])
+  // Pending check FIRST: with no unsettled predictions (the common case —
+  // this runs after every simulated ball) the expensive ball scan is
+  // skipped entirely. Indexed on (matchId, status) via the match+over index.
+  const pending = await prisma.prediction.findMany({
+    where: { matchId, status: PredictionStatus.PENDING },
+    select: { innings: true, over: true },
+  })
+  if (pending.length === 0) return []
 
-  if (pending.length === 0 || balls.length === 0) return []
+  // Only innings that actually have pending predictions can contain a
+  // settleable over — fetch balls for those innings only instead of the
+  // match's entire (perpetual, ever-growing) history.
+  const pendingInnings = [...new Set(pending.map((p) => p.innings))]
+  const balls = await prisma.ball.findMany({
+    where: { matchId, innings: { in: pendingInnings } },
+    orderBy: { seq: 'asc' },
+  })
+
+  if (balls.length === 0) return []
 
   // Overs that still have PENDING predictions.
   const pendingKeys = new Set(pending.map((p) => `${p.innings}:${p.over}`))

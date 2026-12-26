@@ -68,3 +68,21 @@ export async function getBallsSince(
     take,
   })
 }
+
+/**
+ * Newest `take` balls for a match in ascending seq order — the bounded
+ * alternative to paging the entire history just to reach the tail.
+ * Uses the (matchId, seq) unique index; O(take log n).
+ */
+export async function getBallTail(
+  matchId: string,
+  take: number,
+): Promise<Ball[]> {
+  const rows = await prisma.ball.findMany({
+    where: { matchId },
+    orderBy: { seq: 'desc' },
+    take,
+  })
+  rows.reverse()
+  return rows
+}

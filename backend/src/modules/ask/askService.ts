@@ -18,10 +18,10 @@ import type { Ball, Match, PrismaClient } from '../../generated/prisma/client.js
 import {
   BALLS_PER_OVER,
   ballTotalRuns,
-  deriveMatchScore,
   isLegalDelivery,
   type MatchScore,
 } from '../scoring/engine.js'
+import { scoreForMatch } from '../scoring/scoreService.js'
 import { PredictionStatus } from '../../generated/prisma/enums.js'
 import { AppError } from '../../utils/AppError.js'
 import type { AskMatchProvider } from './askProvider.js'
@@ -304,15 +304,15 @@ async function topLeaderboard(
 async function buildMatchContext(
   prisma: PrismaClient,
   match: Match,
-  balls: BallRow[],
   score: MatchScore,
+  currentInningsBalls: BallRow[],
+  recentBalls: BallRow[],
 ) {
   const current = score.current
-  const inCurrent = balls.filter((b) => b.innings === score.currentInnings)
 
   // Per-batter run totals for the current innings (top 5).
   const byBatter = new Map<string, number>()
-  for (const b of inCurrent) {
+  for (const b of currentInningsBalls) {
     byBatter.set(b.batter, (byBatter.get(b.batter) ?? 0) + ballTotalRuns(b))
   }
   const topBatters = [...byBatter.entries()]
@@ -352,7 +352,7 @@ async function buildMatchContext(
         }
       : null,
     topBattersCurrentInnings: topBatters,
-    recentDeliveries: balls.slice(-10).map((b) => ({
+    recentDeliveries: recentBalls.slice(-10).map((b) => ({
       innings: b.innings,
       over: b.over + 1,
       ballInOver: b.ballInOver,
@@ -428,20 +428,68 @@ export async function answerMatchQuestion(
     throw new AppError(404, 'MATCH_NOT_FOUND', 'Match not found')
   }
 
-  const balls = (await prisma.ball.findMany({
-    where: { matchId },
-    orderBy: { seq: 'asc' },
-  })) as BallRow[]
-
   const oversPerInnings = match.oversPerInnings ?? 20
-  const score = deriveMatchScore(balls, oversPerInnings)
   const intent = classifyQuestion(question)
 
+  // Intents that need no ball data at all — answered before any ball query.
   switch (intent.kind) {
     case 'refusePrediction':
       return { answer: CANT_PREDICT }
     case 'refuseUnsupported':
       return { answer: CANT_ANSWER }
+    case 'leaderboard': {
+      const top = await topLeaderboard(prisma, match.id, 5)
+      if (top.length === 0) {
+        return { answer: 'The prediction leaderboard is empty — no settled predictions yet.' }
+      }
+      const lines = top.map((e, i) => `${i + 1}. ${e.name} — ${e.points} pts (${e.settled} settled)`).join('; ')
+      return { answer: `Prediction leaderboard: ${lines}.` }
+    }
+  }
+
+  // Everything below needs the derived score — cached by ball-tail
+  // (maxSeq, count), so repeat questions cost one index probe, not a scan.
+  const score = await scoreForMatch(match, prisma)
+
+  // Balls are only fetched for the scope each intent actually needs —
+  // never the match's entire (perpetual, ever-growing) history.
+  const currentInningsBalls = () =>
+    prisma.ball.findMany({
+      where: { matchId, innings: score.currentInnings },
+      orderBy: { seq: 'asc' },
+    }) as Promise<BallRow[]>
+
+  const recentBalls = (take: number) =>
+    prisma
+      .ball.findMany({
+        where: { matchId },
+        orderBy: { seq: 'desc' },
+        take,
+      })
+      .then((rows) => rows.reverse() as BallRow[])
+
+  // Distinct batter/bowler names across the whole match — bounded by squad
+  // size, used for player-name resolution and the unknown-player guard.
+  const allPlayerNames = async (): Promise<{ batters: string[]; bowlers: string[] }> => {
+    const [batterRows, bowlerRows] = await Promise.all([
+      prisma.ball.findMany({
+        where: { matchId },
+        select: { batter: true },
+        distinct: ['batter'],
+      }),
+      prisma.ball.findMany({
+        where: { matchId },
+        select: { bowler: true },
+        distinct: ['bowler'],
+      }),
+    ])
+    return {
+      batters: batterRows.map((r) => r.batter),
+      bowlers: bowlerRows.map((r) => r.bowler),
+    }
+  }
+
+  switch (intent.kind) {
 
     case 'score': {
       const current = score.current
@@ -487,11 +535,16 @@ export async function answerMatchQuestion(
       }
     }
 
-    case 'overRuns':
+    case 'overRuns': {
+      const balls = await currentInningsBalls()
       return { answer: overRunsAnswer(match, score, balls, intent.over) }
+    }
 
-    case 'recentBalls':
+    case 'recentBalls': {
+      // count is clamped to ≤12 by the classifier — one bounded tail query.
+      const balls = await recentBalls(12)
       return { answer: recentBallsAnswer(score, balls, intent.count) }
+    }
 
     case 'matchInfo': {
       const bits = [
@@ -504,18 +557,11 @@ export async function answerMatchQuestion(
       return { answer: `${bits.join(', ')}.` }
     }
 
-    case 'leaderboard': {
-      const top = await topLeaderboard(prisma, match.id, 5)
-      if (top.length === 0) {
-        return { answer: 'The prediction leaderboard is empty — no settled predictions yet.' }
-      }
-      const lines = top.map((e, i) => `${i + 1}. ${e.name} — ${e.points} pts (${e.settled} settled)`).join('; ')
-      return { answer: `Prediction leaderboard: ${lines}.` }
-    }
-
     case 'playerStats': {
-      const batters = [...new Set(balls.map((b) => b.batter))]
-      const bowlers = [...new Set(balls.map((b) => b.bowler))]
+      const [{ batters, bowlers }, balls] = await Promise.all([
+        allPlayerNames(),
+        currentInningsBalls(),
+      ])
       const player = matchKnownPlayer(question, batters, bowlers)
 
       // Team-name questions ("runs has India scored") resolve to that
@@ -553,12 +599,15 @@ export async function answerMatchQuestion(
     }
 
     case 'gemini': {
-      // Guard: refuse player-specific questions about names absent from data.
-      const knownNames = [
-        ...new Set(balls.flatMap((b) => [b.batter, b.bowler])),
-        match.teamOne,
-        match.teamTwo,
-      ]
+      // Bounded fetches only: current-innings balls (batter stats + context),
+      // the last 12 deliveries (recentDeliveries context) and the distinct
+      // player-name set (unknown-player guard) — never the full history.
+      const [{ batters, bowlers }, currentBalls, tail] = await Promise.all([
+        allPlayerNames(),
+        currentInningsBalls(),
+        recentBalls(12),
+      ])
+      const knownNames = [...batters, ...bowlers, match.teamOne, match.teamTwo]
       if (findUnknownPlayerMention(question, knownNames)) {
         return { answer: CANT_ANSWER }
       }
@@ -566,7 +615,7 @@ export async function answerMatchQuestion(
       if (!provider) {
         throw new AppError(503, 'ASK_UNAVAILABLE', 'Match assistant is temporarily unavailable')
       }
-      const context = await buildMatchContext(prisma, match, balls, score)
+      const context = await buildMatchContext(prisma, match, score, currentBalls, tail)
       try {
         const answer = await provider.answer(question, context)
         return { answer }

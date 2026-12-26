@@ -1,4 +1,4 @@
-// Groq chat-completions client (OpenAI-compatible API).
+// Groq Cloud chat-completions client (OpenAI-compatible API).
 //
 // Endpoint: POST https://api.groq.com/openai/v1/chat/completions
 // Auth:     Authorization: Bearer <GROQ_API_KEY> — server-side only.
@@ -8,16 +8,18 @@
 //    logged, never placed in URLs, and never included in error messages.
 //  - Provider-specific request formatting lives here; callers supply a
 //    system prompt and user content and receive the raw assistant text.
+//  - Structured output uses Groq's OpenAI-compatible response_format
+//    (json_object / json_schema); callers still validate the parsed
+//    result themselves — the provider is never trusted.
 //  - All failures throw AiProviderError with a classified kind so the
-//    fallback layer can log and (per policy) move to the next provider.
+//    fallback layer can log and apply its policy.
 //  - Bounded by a per-call timeout; no retries (the fallback chain is the
 //    retry mechanism — at most one attempt per configured provider).
 
 import { env } from '../../config/env.js'
 import { AiProviderError, aiKindForStatus, aiKindForThrown } from './errors.js'
 
-export const GROQ_CHAT_COMPLETIONS_URL =
-  'https://api.groq.com/openai/v1/chat/completions'
+export const GROQ_CHAT_COMPLETIONS_URL = 'https://api.groq.com/openai/v1/chat/completions'
 
 export interface GroqCompletionOptions {
   apiKey: string
@@ -25,7 +27,7 @@ export interface GroqCompletionOptions {
   timeoutMs: number
   temperature?: number
   maxTokens?: number
-  /** Ask the model for a JSON object (Groq JSON Object Mode). */
+  /** Ask the model for a JSON object (Groq JSON mode). */
   jsonMode?: boolean
   /** Optional system message; the user content always carries the data. */
   system?: string

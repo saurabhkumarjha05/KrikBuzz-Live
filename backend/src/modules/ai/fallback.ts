@@ -2,7 +2,7 @@
 //
 // Fallback policy (documented, bounded):
 //  - Providers are tried strictly in configured order — Gemini first,
-//    Groq second. At most one attempt per provider: no retries, no
+//    Groq Cloud second. At most one attempt per provider: no retries, no
 //    retry storms.
 //  - EVERY provider failure is fallback-eligible. The providers have
 //    independent credentials, models and infrastructure, so a Gemini

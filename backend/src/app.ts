@@ -8,6 +8,10 @@ import { errorHandler, notFound } from './middleware/errorHandler.js'
 export function createApp() {
   const app = express()
 
+  // Behind Render's (or any) reverse proxy, trust exactly one hop so
+  // req.ip reflects the real client IP for per-IP rate limits.
+  app.set('trust proxy', 1)
+
   app.use(helmet())
   app.use(
     cors({

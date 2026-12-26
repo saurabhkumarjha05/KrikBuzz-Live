@@ -166,7 +166,7 @@ export class GeminiCommentaryProvider implements CommentaryProvider {
   }
 }
 
-/** Groq fallback provider — same prompt contract, OpenAI-compatible API. */
+/** Groq Cloud fallback provider — same prompt contract, OpenAI-compatible API. */
 export class GroqCommentaryProvider implements CommentaryProvider {
   constructor(
     private apiKey: string,
@@ -205,7 +205,7 @@ export class GroqCommentaryProvider implements CommentaryProvider {
  * Provider resolution with Gemini → Groq fallback.
  *
  * Fallback policy: providers are tried in configured order (Gemini first,
- * Groq second), at most one attempt each. EVERY provider failure —
+ * Groq Cloud second), at most one attempt each. EVERY provider failure —
  * including auth/config, rate-limit, timeout, 5xx and malformed output —
  * is fallback-eligible because the providers have independent credentials
  * and models; classification is used for logging only.

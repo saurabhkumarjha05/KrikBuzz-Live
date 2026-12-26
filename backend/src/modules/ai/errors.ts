@@ -1,6 +1,6 @@
 // Shared AI provider error classification.
 //
-// Every AI provider (Gemini, Groq, future) reports failures through
+// Every AI provider (Gemini, Groq Cloud, future) reports failures through
 // AiProviderError.kind so callers can log precisely and apply a documented
 // fallback policy. Feature-specific error types (ModerationUnavailableError,
 // AskMatchUnavailableError, CommentaryUnavailableError) extend this class,

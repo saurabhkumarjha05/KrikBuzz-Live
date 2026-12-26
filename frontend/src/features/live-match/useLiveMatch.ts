@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  getBallsSince,
+  getBallTail,
   getCommentary,
   getMatchSummary,
   getMatchWsUrl,
@@ -69,23 +69,8 @@ interface WsErrorEvent {
 
 type WsEvent = WsBallEvent | WsCommentaryEvent | WsErrorEvent | { type: string }
 
-/** Page through the ascending-only balls endpoint until caught up. */
-async function fetchBallHistory(matchId: string): Promise<BallDto[]> {
-  const all: BallDto[] = []
-  let since = 0
-  // Safety bound — the demo match is perpetual; ~60 pages ≈ 60k balls.
-  for (let page = 0; page < 100; page++) {
-    const batch = await getBallsSince(matchId, since)
-    if (batch.length === 0) break
-    all.push(...batch)
-    since = batch[batch.length - 1]!.seq
-    if (batch.length < 1000) break
-  }
-  return all
-}
-
 /**
- * Live match data: REST bootstrap (summary + full ball history tail +
+ * Live match data: REST bootstrap (summary + bounded ball tail +
  * commentary) then a single WebSocket for ball/commentary events.
  *
  * Sequence safety:
@@ -246,15 +231,15 @@ export function useLiveMatch(matchId = LIVE_MATCH_ID) {
   const bootstrap = useCallback(async () => {
     setState((s) => ({ ...s, loading: true, error: null }))
     try {
-      const [summary, commentaries, history] = await Promise.all([
+      const [summary, commentaries, tail] = await Promise.all([
         getMatchSummary(matchId),
         getCommentary(matchId, 50),
-        fetchBallHistory(matchId),
+        getBallTail(matchId, KEEP_BALLS),
       ])
       if (cancelledRef.current) return
 
-      const retained = history.slice(-KEEP_BALLS)
-      lastSeqRef.current = history.length ? history[history.length - 1]!.seq : 0
+      const retained = tail.balls
+      lastSeqRef.current = tail.maxSeq
       seenSeqsRef.current = new Set(retained.map((b) => b.seq))
 
       setState((s) => ({

@@ -1,4 +1,4 @@
-// AI provider fallback tests — Gemini primary, Groq fallback.
+// AI provider fallback tests — Gemini primary, Groq Cloud fallback.
 //
 // All provider HTTP is stubbed via globalThis.fetch routed by URL host.
 // Dummy keys only; no real API quota is consumed. GEMINI_API_KEY and
@@ -141,7 +141,7 @@ describe('fallback orchestration (all three features share the chain)', () => {
   })
 
   it.each([429, 500, 503])(
-    'Gemini HTTP %i triggers Groq fallback and returns the Groq result',
+    'Gemini HTTP %i triggers Groq Cloud fallback and returns the Groq result',
     async (status) => {
       const calls = stubFetch(async (url) =>
         isGemini(url)
@@ -157,7 +157,7 @@ describe('fallback orchestration (all three features share the chain)', () => {
     },
   )
 
-  it('Gemini timeout triggers Groq fallback', async () => {
+  it('Gemini timeout triggers Groq Cloud fallback', async () => {
     const timeoutErr = Object.assign(new Error('timed out'), { name: 'TimeoutError' })
     const calls = stubFetch(async (url) => {
       if (isGemini(url)) throw timeoutErr

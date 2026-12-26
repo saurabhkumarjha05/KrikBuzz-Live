@@ -18,7 +18,7 @@ const envSchema = z.object({
   // commentary. Leave unset to run Gemini-only (or disabled when both
   // keys are absent).
   GROQ_API_KEY: z.string().min(1).optional(),
-  GROQ_MODEL: z.string().default('llama-3.3-70b-versatile'),
+  GROQ_MODEL: z.string().default('qwen/qwen3.8-27b'),
   // CricketData provider (cricapi.com) — server-side only, never exposed
   // to the frontend. CRICKETDATA_ENABLED=false disables all provider
   // polling/ingestion while leaving read endpoints serving last-good data.

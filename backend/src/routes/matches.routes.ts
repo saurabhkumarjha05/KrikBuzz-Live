@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { getBallsSince } from '../repositories/ball.repository.js'
+import { getBallsSince, getBallTail } from '../repositories/ball.repository.js'
 import { prisma } from '../config/database.js'
 import { getMatchScore, listMatchScores } from '../modules/scoring/scoreService.js'
 import { submitPrediction } from '../modules/predictions/predictionService.js'
@@ -22,6 +22,10 @@ export const matchesRouter = Router()
 
 const sinceQuery = z.object({
   since: z.coerce.number().int().min(0).default(0),
+})
+
+const tailQuery = z.object({
+  take: z.coerce.number().int().min(1).max(1000).default(50),
 })
 
 const predictionBody = z.object({
@@ -97,6 +101,26 @@ matchesRouter.get(
       const { since } = (res.locals.validated as { query: { since: number } }).query
       const balls = await getBallsSince(id, since)
       res.json({ balls: balls.map((b) => toBallDto(b)) })
+    } catch (err) {
+      next(err)
+    }
+  },
+)
+
+// GET /api/matches/:id/balls/tail?take=<n> → newest n balls (ascending) + maxSeq.
+// Bounded alternative to paging the full history for tail-only consumers.
+matchesRouter.get(
+  '/:id/balls/tail',
+  validate({ query: tailQuery }),
+  async (req, res, next) => {
+    try {
+      const id = req.params.id as string
+      const { take } = (res.locals.validated as { query: { take: number } }).query
+      const balls = await getBallTail(id, take)
+      res.json({
+        balls: balls.map((b) => toBallDto(b)),
+        maxSeq: balls.length > 0 ? balls[balls.length - 1]!.seq : 0,
+      })
     } catch (err) {
       next(err)
     }
@@ -230,8 +254,11 @@ matchesRouter.post(
 matchesRouter.get('/:id/leaderboard', async (req, res, next) => {
   try {
     const matchId = req.params.id as string
-    const match = await getMatchScore(matchId)
-    if (!match.match) throw new AppError(404, 'MATCH_NOT_FOUND', 'Match not found')
+    const match = await prisma.match.findUnique({
+      where: { id: matchId },
+      select: { id: true },
+    })
+    if (!match) throw new AppError(404, 'MATCH_NOT_FOUND', 'Match not found')
     const leaderboard = await getLeaderboard(matchId)
     res.json({ matchId, leaderboard })
   } catch (err) {

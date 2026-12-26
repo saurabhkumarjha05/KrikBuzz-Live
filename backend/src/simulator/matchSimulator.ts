@@ -13,6 +13,7 @@ import {
   countLegalBalls,
   countWickets,
   isInningsComplete,
+  isLegalDelivery,
   overPosition,
 } from '../modules/scoring/engine.js'
 import { settleCompletedOvers } from '../modules/predictions/settlementService.js'
@@ -58,8 +59,45 @@ export function createMatchSimulator(deps: SimulatorDeps): MatchSimulator {
     isNewInnings: boolean // true when no ball exists yet for `innings`
   }
 
+  // Incremental innings state. The demo match is perpetual, so re-scanning
+  // every ball row each tick is O(history) per delivery — quadratic over the
+  // match's life. This simulator is the ONLY writer of `balls` for the match
+  // (seq is advisory-locked), so state can be maintained in memory: computed
+  // once from persisted balls on cold start (restart-safe), then updated per
+  // committed ball in O(1). Any unexpected ball/innings mismatch discards the
+  // cache and falls back to the full derivation.
+  interface CachedInnings {
+    innings: number
+    legalBalls: number
+    wickets: number
+    oversPerInnings: number
+    isNewInnings: boolean
+  }
+  let cachedInnings: CachedInnings | null = null
+
   /** Derive current innings purely from persisted balls — restart-safe. */
   async function currentInningsState(): Promise<InningsState> {
+    if (cachedInnings) {
+      const s = cachedInnings
+      if (isInningsComplete(s.legalBalls, s.wickets, s.oversPerInnings)) {
+        // Innings complete → next delivery opens a fresh innings.
+        cachedInnings = {
+          innings: s.innings + 1,
+          legalBalls: 0,
+          wickets: 0,
+          oversPerInnings: s.oversPerInnings,
+          isNewInnings: true,
+        }
+      }
+      const c = cachedInnings
+      return {
+        innings: c.innings,
+        legalBalls: c.legalBalls,
+        oversPerInnings: c.oversPerInnings,
+        isNewInnings: c.isNewInnings,
+      }
+    }
+
     const match = await deps.prisma.match.findUniqueOrThrow({ where: { id: deps.matchId } })
     const oversPerInnings = match.oversPerInnings ?? 20
 
@@ -74,20 +112,37 @@ export function createMatchSimulator(deps: SimulatorDeps): MatchSimulator {
 
     let innings = last === 0 ? 1 : last
     let legalBalls = countLegalBalls(balls, innings)
-    const wickets = countWickets(balls, innings)
+    let wickets = countWickets(balls, innings)
 
     if (isInningsComplete(legalBalls, wickets, oversPerInnings)) {
       // Innings complete → next delivery starts a fresh innings (new cycle after 2).
       innings = last + 1
       legalBalls = 0
+      wickets = 0
     }
+    const isNewInnings = !inningsNumbers.includes(innings)
+
+    cachedInnings = { innings, legalBalls, wickets, oversPerInnings, isNewInnings }
 
     return {
       innings,
       legalBalls,
       oversPerInnings,
-      isNewInnings: !inningsNumbers.includes(innings),
+      isNewInnings,
     }
+  }
+
+  /** Fold a committed ball into the cached innings state (O(1)). */
+  function noteBallPersisted(ball: Ball): void {
+    const s = cachedInnings
+    if (!s || ball.innings !== s.innings) {
+      // Unexpected write (e.g. external fixture) — recompute next tick.
+      cachedInnings = null
+      return
+    }
+    if (isLegalDelivery(ball.deliveryKind)) s.legalBalls += 1
+    s.wickets += ball.wickets
+    s.isNewInnings = false
   }
 
   async function tick(): Promise<Ball | null> {
@@ -122,6 +177,7 @@ export function createMatchSimulator(deps: SimulatorDeps): MatchSimulator {
         wickets: outcome.wickets,
         deliveryKind: outcome.deliveryKind,
       })
+      noteBallPersisted(ball)
 
       if (isNewInnings) {
         const cycle = Math.ceil(innings / 2)

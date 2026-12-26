@@ -3,7 +3,7 @@
 
 import { prisma } from '../../config/database.js'
 import { PredictionBucket, PredictionStatus } from '../../generated/prisma/enums.js'
-import { deriveMatchScore } from '../scoring/engine.js'
+import { scoreForMatch } from '../scoring/scoreService.js'
 import { AppError } from '../../utils/AppError.js'
 
 export interface SubmitPredictionInput {
@@ -15,7 +15,10 @@ export interface SubmitPredictionInput {
 }
 
 export async function submitPrediction(input: SubmitPredictionInput) {
-  const match = await prisma.match.findUnique({ where: { id: input.matchId } })
+  const match = await prisma.match.findUnique({
+    where: { id: input.matchId },
+    select: { id: true, oversPerInnings: true },
+  })
   if (!match) throw new AppError(404, 'MATCH_NOT_FOUND', 'Match not found')
 
   const oversPerInnings = match.oversPerInnings ?? 20
@@ -26,22 +29,9 @@ export async function submitPrediction(input: SubmitPredictionInput) {
     throw new AppError(400, 'INVALID_INNINGS', 'Innings must be >= 1')
   }
 
-  const balls = await prisma.ball.findMany({
-    where: { matchId: input.matchId },
-    orderBy: { seq: 'asc' },
-    select: {
-      seq: true,
-      innings: true,
-      over: true,
-      ballInOver: true,
-      runs: true,
-      extras: true,
-      wickets: true,
-      deliveryKind: true,
-    },
-  })
-
-  const score = deriveMatchScore(balls, oversPerInnings)
+  // Cached score derivation — full ball scan only when the match's ball
+  // tail actually moved since the last call.
+  const score = await scoreForMatch(match)
   if (input.innings > score.currentInnings) {
     throw new AppError(400, 'INVALID_INNINGS', 'Cannot predict a future innings')
   }
@@ -52,11 +42,13 @@ export async function submitPrediction(input: SubmitPredictionInput) {
   }
 
   // Over has started if ANY persisted ball carries its coordinates —
-  // including extras, which share the next legal slot's over.
-  const overStarted = balls.some(
-    (b) => b.innings === input.innings && b.over === input.over,
-  )
-  if (overStarted) {
+  // including extras, which share the next legal slot's over. Indexed
+  // lookup on (matchId, innings, over) instead of a full-history scan.
+  const overStartedBall = await prisma.ball.findFirst({
+    where: { matchId: input.matchId, innings: input.innings, over: input.over },
+    select: { id: true },
+  })
+  if (overStartedBall) {
     throw new AppError(409, 'OVER_LOCKED', 'This over has already started')
   }
 

@@ -1,6 +1,7 @@
 import api from '../lib/api'
 import type {
   BallDto,
+  BallTailResponse,
   BallsResponse,
   CommentaryDto,
   CommentaryResponse,
@@ -23,8 +24,6 @@ export async function getBallsSince(matchId: string, since = 0): Promise<BallDto
   return data.balls
 }
 
-const BALL_PAGE_SIZE = 1000
-
 export interface BallTail {
   /** Newest `keep` balls in ascending seq order. */
   balls: BallDto[]
@@ -33,25 +32,14 @@ export interface BallTail {
 }
 
 /**
- * Page the ascending-only balls endpoint to the end of history and return
- * just the newest `keep` balls. The endpoint caps each page at 1000 rows,
- * so callers that only need the tail must not stop at the first page.
+ * Newest `keep` balls via the bounded tail endpoint — a single request
+ * regardless of how large the (perpetual) match history grows.
  */
 export async function getBallTail(matchId: string, keep = 50): Promise<BallTail> {
-  let since = 0
-  let tail: BallDto[] = []
-  let maxSeq = 0
-  for (;;) {
-    const batch = await getBallsSince(matchId, since)
-    if (batch.length === 0) break
-    for (const b of batch) {
-      if (b.seq > maxSeq) maxSeq = b.seq
-    }
-    tail = [...tail, ...batch].slice(-keep)
-    since = batch[batch.length - 1]!.seq
-    if (batch.length < BALL_PAGE_SIZE) break
-  }
-  return { balls: tail, maxSeq }
+  const { data } = await api.get<BallTailResponse>(`/matches/${matchId}/balls/tail`, {
+    params: { take: keep },
+  })
+  return { balls: data.balls, maxSeq: data.maxSeq }
 }
 
 export async function getCommentary(matchId: string, limit = 20): Promise<CommentaryDto[]> {

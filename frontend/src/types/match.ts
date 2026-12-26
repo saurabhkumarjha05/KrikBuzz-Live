@@ -64,6 +64,13 @@ export interface BallsResponse {
   balls: BallDto[]
 }
 
+// GET /api/matches/:id/balls/tail?take=<n>
+export interface BallTailResponse {
+  balls: BallDto[]
+  /** Highest seq in the match — pass to getBallsSince for incremental fetches. */
+  maxSeq: number
+}
+
 // GET /api/matches/:id/commentary?limit=<n>
 export interface CommentaryDto {
   id: string
