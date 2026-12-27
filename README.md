@@ -121,67 +121,45 @@ flowchart LR
 
 ---
 
-## 🧭 Architecture
+## High-Level Architecture
 
 ```mermaid
-flowchart TB
-    subgraph Client["Browser / Installed PWA"]
-        UI["React SPA"]
-        SW["Service worker<br/>shell + asset caches"]
-        OFF["Offline scorecard<br/>(localStorage)"]
+flowchart LR
+    subgraph Browser["Browser / Installed PWA"]
+        UI["React SPA<br/>(REST + WebSocket)"]
     end
 
     subgraph CF["Cloudflare Workers"]
-        STATIC["Static assets (dist/)"]
+        STATIC["Static assets<br/>index.html, JS/CSS, sw.js"]
     end
 
     subgraph Render["Render — single Node instance"]
-        API["Express API /api/*"]
-        WSS["WebSocket /ws"]
-        SIM["Ball simulator (demo)"]
-        SETTLE["Prediction settlement"]
-        COM["AI commentary (async)"]
-        MOD["Chat moderation"]
-        ASK["Ask the Match"]
-        PUSH["Wicket push dispatcher"]
-        SYNC["ProviderSync poller (optional)"]
+        API["Express API<br/>/api/*"]
+        WS["WebSocket /ws<br/>(in-memory rooms)"]
+        SIM["Ball simulator<br/>(demo match)"]
+        SYNC["Provider sync poller<br/>(optional)"]
     end
 
     DB[("Neon PostgreSQL<br/>Prisma")]
 
-    subgraph Ext["External services"]
-        GEMINI["Google Gemini"]
-        GROQ["Groq API"]
-        CRIC["CricketData API"]
-        PUSHV["Browser push services"]
-    end
+    EXT["CricketData API"]
+    AI["Gemini / Groq"]
+    PUSH["Browser Push Services"]
 
+    Browser -->|HTTPS| CF
+    CF -->|serves| Browser
     UI -->|REST + WSS| API
-    UI --> SW
-    SW --> OFF
-    CF -->|serves| UI
+    API --- WS
     API --> DB
-    WSS --> DB
-    SIM -->|persist ball (advisory-lock seq)| DB
-    SIM -->|broadcast committed ball| WSS
-    SIM -.->|fire-and-forget| SETTLE
-    SIM -.->|fire-and-forget| COM
-    COM -->|Gemini → Groq| GEMINI
-    GEMINI -.->|fallback| GROQ
-    MOD --> GEMINI
-    ASK --> GEMINI
-    MOD --> DB
-    SETTLE --> DB
-    WSS -->|wickets > 0| PUSH
-    PUSH --> PUSHV
-    PUSHV --> UI
-    SYNC -->|poll, budgeted| CRIC
+    SIM --> DB
+    SIM -->|broadcast| WS
+    SYNC -->|polls| EXT
     SYNC --> DB
-    API -->|read snapshots| DB
+    API -->|commentary / Ask / moderation| AI
+    WS -->|wicket event| PUSH
 ```
 
-Full details — replay protocol, settlement state machine, moderation chain, provider phases, PWA cache table, scaling path — in **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
-
+The simulator and provider pipelines write to **separate tables** — provider snapshots never enter the interactive `Match`/`Ball` model. For the full design (replay protocol, settlement, moderation chain, PWA caches, scaling path) see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 ---
 
 ## 📁 Repository Structure
