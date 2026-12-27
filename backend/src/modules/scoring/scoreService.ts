@@ -133,6 +133,7 @@ const STATUS_ORDER: Record<string, number> = {
   SCHEDULED: 1,
   COMPLETED: 2,
   ABANDONED: 3,
+  ARCHIVED: 4,
 }
 
 /**
@@ -146,6 +147,9 @@ export async function listMatchScores(
   client: PrismaClient = prisma,
 ): Promise<MatchListItem[]> {
   const matches = await client.match.findMany({
+    // ARCHIVED matches are hidden from the public list — they remain fully
+    // readable via direct summary/ball endpoints for audit purposes.
+    where: { status: { not: 'ARCHIVED' } },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: {
       id: true,
