@@ -47,36 +47,36 @@ export function DeliveryEventsTable({ balls, commentary }: DeliveryEventsTablePr
   return (
     <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container shadow-card">
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left">
+        <table className="w-full min-w-[30rem] border-collapse text-left lg:min-w-0">
           <thead className="border-b border-outline-variant bg-surface-container-low">
             <tr>
-              <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant">Ball</th>
-              <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant">Matchup</th>
-              <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant">Outcome</th>
-              <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant">AI Commentary</th>
-              <th scope="col" className="px-4 py-3 text-right font-label text-label-sm uppercase text-on-surface-variant">Time</th>
+              <th scope="col" className="px-3 py-2.5 font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Ball</th>
+              <th scope="col" className="px-3 py-2.5 font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Matchup</th>
+              <th scope="col" className="px-3 py-2.5 font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Outcome</th>
+              <th scope="col" className="hidden px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant lg:table-cell">AI Commentary</th>
+              <th scope="col" className="px-3 py-2.5 text-right font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Time</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline-variant">
             {balls.map((b) => (
               <tr key={b.id} className="hover:bg-surface-container-high transition-colors">
-                <td className="px-4 py-3 font-mono text-mono-md font-bold tabular-nums text-primary">
+                <td className="whitespace-nowrap px-3 py-2.5 font-mono text-mono-md font-bold tabular-nums text-primary sm:px-4 sm:py-3">
                   {overLabel(b)}
                 </td>
-                <td className="px-4 py-3 font-body text-body-md text-on-surface">
+                <td className="max-w-40 truncate px-3 py-2.5 font-body text-body-md text-on-surface sm:max-w-56 sm:px-4 sm:py-3">
                   {b.bowler} → {b.batter}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-3 py-2.5 sm:px-4 sm:py-3">
                   <span
                     className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-mono-sm font-bold ${outcomeChip(b)}`}
                   >
                     {outcomeLabel(b)}
                   </span>
                 </td>
-                <td className="max-w-56 truncate px-4 py-3 font-body text-body-sm text-on-surface-variant">
+                <td className="hidden max-w-56 truncate px-4 py-3 font-body text-body-sm text-on-surface-variant lg:table-cell">
                   {commentaryByBall.get(b.id) ?? '—'}
                 </td>
-                <td className="px-4 py-3 text-right font-mono text-mono-sm tabular-nums text-on-surface-variant">
+                <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-mono-sm tabular-nums text-on-surface-variant sm:px-4 sm:py-3">
                   {timeLabel(b.bowledAt)}
                 </td>
               </tr>

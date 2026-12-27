@@ -17,6 +17,7 @@ const STATUS_TONE: Record<MatchStatus, 'live' | 'success' | 'warning' | 'neutral
   SCHEDULED: 'warning',
   COMPLETED: 'success',
   ABANDONED: 'neutral',
+  ARCHIVED: 'neutral',
 }
 
 export function AdminPage() {
@@ -33,7 +34,7 @@ export function AdminPage() {
         title="Admin Dashboard"
         subtitle="Live platform telemetry — matches, delivery stream and API health."
         actions={
-          <div className="flex items-center gap-gutter-sm">
+          <div className="flex flex-wrap items-center gap-gutter-sm">
             {data && (
               <Badge tone={apiOk ? 'success' : 'error'} dot>
                 API {apiOk ? 'Online' : 'Unreachable'}
@@ -97,7 +98,7 @@ export function AdminPage() {
           {/* Telemetry stats — only real, API-backed values */}
           <section
             aria-label="Platform statistics"
-            className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 lg:grid-cols-4"
+            className="grid grid-cols-1 gap-gutter-md min-[420px]:grid-cols-2 lg:grid-cols-4"
           >
             <StatCard
               label="API Health"
@@ -127,6 +128,9 @@ export function AdminPage() {
           {/* Matches overview */}
           <section className="flex flex-col gap-gutter-md">
             <h2 className="font-headline text-headline-md text-on-surface">Matches</h2>
+            <p className="font-body text-body-sm text-on-surface-variant md:hidden">
+              Swipe horizontally to see all columns.
+            </p>
             {data.matches.length === 0 ? (
               <EmptyState
                 icon={Trophy}
@@ -136,19 +140,19 @@ export function AdminPage() {
             ) : (
               <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container shadow-card">
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left">
+                  <table className="w-full min-w-[34rem] border-collapse text-left">
                     <thead className="border-b border-outline-variant bg-surface-container-low">
                       <tr>
-                        <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant">Match</th>
-                        <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant">Status</th>
-                        <th scope="col" className="px-4 py-3 font-label text-label-sm uppercase text-on-surface-variant">Score</th>
-                        <th scope="col" className="px-4 py-3 text-right font-label text-label-sm uppercase text-on-surface-variant">Innings</th>
+                        <th scope="col" className="px-3 py-2.5 font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Match</th>
+                        <th scope="col" className="px-3 py-2.5 font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Status</th>
+                        <th scope="col" className="px-3 py-2.5 font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Score</th>
+                        <th scope="col" className="px-3 py-2.5 text-right font-label text-label-sm uppercase text-on-surface-variant sm:px-4 sm:py-3">Innings</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-outline-variant">
                       {data.matches.map((e) => (
                         <tr key={e.match.id}>
-                          <td className="px-4 py-3 font-body text-body-md font-semibold text-on-surface">
+                          <td className="px-3 py-2.5 font-body text-body-md font-semibold text-on-surface sm:px-4 sm:py-3">
                             {e.match.teamOne} vs {e.match.teamTwo}
                             {e.match.venue && (
                               <span className="block font-body text-body-sm font-normal text-on-surface-variant">
@@ -156,16 +160,16 @@ export function AdminPage() {
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-3 py-2.5 sm:px-4 sm:py-3">
                             <Badge tone={STATUS_TONE[e.match.status]} dot={e.match.status === 'LIVE'}>
                               {e.match.status}
                             </Badge>
                           </td>
-                          <td className="px-4 py-3 font-mono text-mono-md tabular-nums text-on-surface">
+                          <td className="whitespace-nowrap px-3 py-2.5 font-mono text-mono-md tabular-nums text-on-surface sm:px-4 sm:py-3">
                             {e.score.current.runs}/{e.score.current.wickets}
                             <span className="text-on-surface-variant"> ({e.score.current.oversDisplay} ov)</span>
                           </td>
-                          <td className="px-4 py-3 text-right font-mono text-mono-md tabular-nums text-on-surface-variant">
+                          <td className="px-3 py-2.5 text-right font-mono text-mono-md tabular-nums text-on-surface-variant sm:px-4 sm:py-3">
                             {e.score.currentInnings}
                           </td>
                         </tr>

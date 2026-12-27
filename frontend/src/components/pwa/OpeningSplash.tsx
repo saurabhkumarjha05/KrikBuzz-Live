@@ -47,7 +47,7 @@ export function OpeningSplash() {
       className="fixed inset-0 z-[100] flex items-center justify-center bg-background"
     >
       <video
-        src="/opening.webm"
+        src="/opening.mp4"
         autoPlay
         muted
         playsInline

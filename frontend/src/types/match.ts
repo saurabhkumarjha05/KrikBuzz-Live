@@ -1,6 +1,6 @@
 // Match API contract types — mirror backend scoring engine + routes exactly.
 
-export type MatchStatus = 'SCHEDULED' | 'LIVE' | 'COMPLETED' | 'ABANDONED'
+export type MatchStatus = 'SCHEDULED' | 'LIVE' | 'COMPLETED' | 'ABANDONED' | 'ARCHIVED'
 
 export type DeliveryKind = 'NORMAL' | 'WIDE' | 'NO_BALL' | 'BYE' | 'LEG_BYE'
 

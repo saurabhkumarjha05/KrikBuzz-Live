@@ -106,24 +106,44 @@ export function LeaderboardPage() {
             </div>
           )}
 
-          {/* Top-3 podium */}
+          {/* Top-3 podium — stacked 1-2-3 on mobile; classic 2-1-3 arrangement
+              on md+ via order utilities (rank 1 stays visually centred). */}
           {podium.length > 0 && (
-            <section
-              aria-label="Top Three Predictors"
-              className="grid grid-cols-1 items-stretch gap-gutter-md md:grid-cols-3"
-            >
-              {podium.map((e, i) => (
-                <PodiumCard
-                  key={e.userId}
-                  entry={e}
-                  rank={(i + 1) as 1 | 2 | 3}
-                  isMe={e.userId === user?.id}
-                />
-              ))}
+            <section aria-label="Top Three Predictors">
+              <div
+                className={`grid grid-cols-1 items-stretch gap-gutter-md ${
+                  podium.length === 1
+                    ? 'md:grid-cols-1 md:max-w-md md:mx-auto'
+                    : podium.length === 2
+                      ? 'md:grid-cols-2'
+                      : 'md:grid-cols-3'
+                }`}
+              >
+                {podium.map((e, i) => {
+                  const rank = (i + 1) as 1 | 2 | 3
+                  const orderClass =
+                    podium.length === 3
+                      ? rank === 1
+                        ? 'md:order-2'
+                        : rank === 2
+                          ? 'md:order-1'
+                          : 'md:order-3'
+                      : ''
+                  return (
+                    <PodiumCard
+                      key={e.userId}
+                      entry={e}
+                      rank={rank}
+                      isMe={e.userId === user?.id}
+                      className={orderClass}
+                    />
+                  )
+                })}
+              </div>
             </section>
           )}
 
-          {/* Full ranked list */}
+          {/* Remaining fans — compact, scrollable ranking list */}
           {entries.length > 0 && rest.length > 0 && (
             <section className="flex flex-col gap-gutter-md">
               <h2 className="font-headline text-headline-md text-on-surface">All Fans</h2>
@@ -131,6 +151,8 @@ export function LeaderboardPage() {
                 entries={rest}
                 currentUserId={user?.id}
                 startRank={podium.length + 1}
+                compact
+                scrollable
               />
             </section>
           )}

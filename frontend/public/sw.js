@@ -12,7 +12,9 @@
  *    only when it is safe (handled in main.tsx).
  */
 
-const VERSION = 'kb-v1'
+// v3: opening asset renamed to opening.mp4 (was mislabeled .webm) — purge
+// older caches so the correctly-typed file is fetched.
+const VERSION = 'kb-v3'
 const SHELL_CACHE = `${VERSION}-shell`
 const ASSET_CACHE = `${VERSION}-assets`
 const OFFLINE_URL = '/index.html'

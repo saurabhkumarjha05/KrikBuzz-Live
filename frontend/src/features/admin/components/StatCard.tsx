@@ -15,9 +15,9 @@ const valueTones = {
 
 export function StatCard({ label, value, sub, tone = 'default' }: StatCardProps) {
   return (
-    <article className="flex flex-col gap-1 rounded-xl border border-outline-variant bg-surface-container p-gutter-md shadow-card">
+    <article className="flex min-w-0 flex-col gap-1 rounded-xl border border-outline-variant bg-surface-container p-gutter-md shadow-card">
       <span className="font-label text-label-sm uppercase text-on-surface-variant">{label}</span>
-      <span className={`font-headline text-headline-md tabular-nums ${valueTones[tone]}`}>
+      <span className={`break-words font-headline text-headline-md tabular-nums ${valueTones[tone]}`}>
         {value}
       </span>
       {sub && <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">{sub}</span>}
