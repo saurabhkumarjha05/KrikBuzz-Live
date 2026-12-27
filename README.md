@@ -158,8 +158,8 @@ flowchart LR
     API -->|commentary / Ask / moderation| AI
     WS -->|wicket event| PUSH
 ```
-
 The simulator and provider pipelines write to **separate tables** — provider snapshots never enter the interactive `Match`/`Ball` model. For the full design (replay protocol, settlement, moderation chain, PWA caches, scaling path) see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+
 ---
 
 ## 📁 Repository Structure
